@@ -29,7 +29,8 @@ describe('application with the rippled fixture dataset', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'XRPLD C++ Reference' })).toBeInTheDocument();
     const homeLink = screen.getByRole('link', { name: /^XRPLD C\+\+ Reference/ });
     expect(homeLink).toHaveAttribute('href', '/');
-    expect(homeLink.querySelector('img')).toHaveAttribute('src', expect.stringMatching(/images\.png$/));
+    expect(homeLink.querySelector('img')).toBeNull();
+    expect(homeLink.firstElementChild).toHaveAttribute('aria-hidden', 'true');
     expect(screen.getByRole('link', { name: COMMIT })).toHaveAttribute(
       'href',
       `https://github.com/XRPLF/rippled/commit/${COMMIT}`,

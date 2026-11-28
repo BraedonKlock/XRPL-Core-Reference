@@ -29,9 +29,9 @@
   flex: none;
   width: 1.75rem;
   height: 1.75rem;
-  object-fit: contain;
-  filter: invert(1);
-  mix-blend-mode: screen;
+  background-color: currentColor;
+  mask: url('../../../images/xrpld-logo.svg') center / contain no-repeat;
+  forced-color-adjust: none;
 }
 
 .title {

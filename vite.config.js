@@ -40,6 +40,7 @@ export default defineConfig({
   build: {
     outDir: OUTPUT_DIRECTORY,
     sourcemap: false,
+    assetsInlineLimit: (filePath) => (filePath.endsWith('.svg') ? false : undefined),
     rolldownOptions: {
       output: {
         codeSplitting: {

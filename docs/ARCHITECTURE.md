@@ -211,6 +211,8 @@ The layout follows the navigation model of Revit API Docs: a dark header, a left
 
 - Below 60 rem the sidebar becomes a drawer. It is opened from the header, closes on navigation, Escape or the backdrop, and receives focus when it opens.
 - The tree renders a node's children only when it is expanded, because the `xrpl` namespace has over a thousand classes. The current page's ancestors expand automatically and the active row scrolls into view.
+- **The header logo** is `images/xrpld-logo.svg`, a single `currentColor` path. It is drawn as a CSS mask filled with the header text colour, so it is near-white on the navy header in both themes, with no JavaScript and no second asset. SVGs are never inlined (`build.assetsInlineLimit`), so the logo is one cached file.
+- **The favicon** is `images/xrpld-favicon.svg`: the same path, with a `prefers-color-scheme` rule that draws it black in light browser themes and white in dark ones. `images/xrpld-logo-black.png` is the fallback for browsers without SVG favicons.
 - Light and dark themes are defined as CSS custom properties in `styles/tokens.css`. An inline script in `index.html` applies the saved or system theme before first paint.
 - Components use CSS Modules. Fonts are system fonts, so nothing is requested from third parties.
 - Accessibility: a skip link, landmark roles, breadcrumbs with `aria-current`, labelled disclosure buttons with `aria-expanded`, visible focus outlines, and reduced-motion support.

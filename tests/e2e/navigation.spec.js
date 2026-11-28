@@ -23,13 +23,20 @@ test('overview identifies the documented develop commit', async ({ page, request
     `https://github.com/XRPLF/rippled/commit/${commitSha}`,
   );
   await expect(page).toHaveTitle('XRPLD C++ Reference');
-  const logo = page.getByRole('link', { name: 'XRPLD C++ Reference' }).locator('img');
+  const logo = page
+    .getByRole('link', { name: 'XRPLD C++ Reference' })
+    .locator('[aria-hidden="true"]')
+    .first();
   await expect(logo).toBeVisible();
-  expect(
-    await logo.evaluate((image) => image.naturalWidth === image.naturalHeight && image.naturalWidth > 0),
-  ).toBe(true);
-  const favicon = await page.locator('link[rel="icon"]').getAttribute('href');
-  expect((await request.get(favicon)).ok()).toBe(true);
+  const box = await logo.boundingBox();
+  expect(box.width).toBeGreaterThan(0);
+  expect(box.width).toBe(box.height);
+  const favicons = await page
+    .locator('link[rel="icon"]')
+    .evaluateAll((links) => links.map((link) => link.getAttribute('href')));
+  for (const favicon of favicons) {
+    expect((await request.get(favicon)).ok()).toBe(true);
+  }
 });
 
 test('browse from the namespace tree to a class and back', async ({ page, request }) => {

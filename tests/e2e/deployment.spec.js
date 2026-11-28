@@ -34,9 +34,14 @@ test('assets, favicon and the dataset load from the repository sub-path', async 
   const failures = await collectFailures(page);
   await page.goto('./');
   await expect(page.getByRole('heading', { level: 1, name: 'XRPLD C++ Reference' })).toBeVisible();
-  const favicon = await page.locator('link[rel="icon"]').getAttribute('href');
-  expect(favicon).toMatch(/^\/XRPL-Core-Reference\/assets\//);
-  expect((await request.get(favicon)).ok()).toBe(true);
+  const favicons = await page
+    .locator('link[rel="icon"]')
+    .evaluateAll((links) => links.map((link) => link.getAttribute('href')));
+  expect(favicons).toHaveLength(2);
+  for (const favicon of favicons) {
+    expect(favicon).toMatch(/^\/XRPL-Core-Reference\/assets\//);
+    expect((await request.get(favicon)).ok()).toBe(true);
+  }
   const pointer = await (await request.get('data/current.json')).json();
   await expect(page.getByRole('link', { name: pointer.commitSha })).toBeVisible();
   expect(failures).toEqual([]);

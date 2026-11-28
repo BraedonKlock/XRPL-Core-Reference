@@ -91,14 +91,25 @@ test('the theme script and theme toggle work under the content security policy',
 test('the logo, styles and scripts load from the site root', async ({ page }) => {
   const problems = watchPage(page);
   await page.goto('/');
-  const logoWidth = await page
-    .locator('header img')
-    .first()
-    .evaluate((image) => image.naturalWidth);
-  expect(logoWidth).toBeGreaterThan(0);
-  const favicon = await page.locator('link[rel="icon"]').getAttribute('href');
-  expect(favicon).toMatch(/^\/assets\//);
-  expect((await page.request.get(favicon)).status()).toBe(200);
+  const logo = page
+    .getByRole('link', { name: /^XRPLD C\+\+ Reference/ })
+    .locator('[aria-hidden="true"]')
+    .first();
+  const maskUrl = await logo.evaluate(
+    (element) => /url\("?([^")]+)"?\)/.exec(getComputedStyle(element).maskImage)?.[1],
+  );
+  expect(new URL(maskUrl).pathname).toMatch(/^\/assets\/xrpld-logo-[\w-]+\.svg$/);
+  const logoResponse = await page.request.get(maskUrl);
+  expect(logoResponse.status()).toBe(200);
+  expect(logoResponse.headers()['content-type']).toBe('image/svg+xml');
+  const favicons = await page
+    .locator('link[rel="icon"]')
+    .evaluateAll((links) => links.map((link) => link.getAttribute('href')));
+  expect(favicons).toHaveLength(2);
+  for (const favicon of favicons) {
+    expect(favicon).toMatch(/^\/assets\//);
+    expect((await page.request.get(favicon)).status()).toBe(200);
+  }
   expect(problems).toEqual([]);
 });
 
