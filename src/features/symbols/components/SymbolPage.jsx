@@ -7,19 +7,42 @@ import { CollapsibleSection } from '../../../components/layout/CollapsibleSectio
 import { PageSection } from '../../../components/layout/PageSection.jsx';
 import { Breadcrumbs } from '../../../components/navigation/Breadcrumbs.jsx';
 import { TableOfContents } from '../../../components/navigation/TableOfContents.jsx';
-import { symbolPathFromPathname } from '../../../config/routes.js';
+import { symbolPathFromPathname, symbolUrl } from '../../../config/routes.js';
 import { SITE_NAME } from '../../../config/site.js';
 import { useDataset } from '../../../hooks/useDataset.js';
+import { SuggestImprovementButton } from '../../contributions/components/SuggestImprovementButton.jsx';
 import { useDeveloperNotes } from '../../developer-notes/hooks/useDeveloperNotes.js';
 import { kindLabelOf } from '../../../utils/symbol-kinds.js';
 import { useSymbolRecords } from '../hooks/useSymbolRecords.js';
 import { breadcrumbItemsFor } from '../utils/breadcrumbs.js';
 import { fragmentTargetOf } from '../utils/member-anchors.js';
+import { memberSignatureText } from '../utils/member-signature.js';
 import { overloadSetSections, sectionsForRecord } from './symbol-sections.jsx';
 import { SymbolHeader } from './SymbolHeader.jsx';
 import styles from './SymbolPage.module.css';
 
 const MINIMUM_SECTIONS_FOR_CONTENTS = 4;
+
+function overloadOptionOf(record) {
+  return { signatureKey: record.signatureKey, label: memberSignatureText(record) };
+}
+
+function contributionSubjectOf(symbol) {
+  const subject = symbol.record ?? symbol.entry;
+  if (subject.kind === 'namespace') {
+    return null;
+  }
+  const isOverloadList = !symbol.record && symbol.entry.kind === 'function';
+  return {
+    qualifiedName: subject.qualifiedName,
+    fixedOverload: symbol.record?.kind === 'function' ? overloadOptionOf(symbol.record) : null,
+    overloads: isOverloadList ? symbol.overloads.map(overloadOptionOf) : [],
+  };
+}
+
+function pageUrlOf(symbolPath) {
+  return `${window.location.origin}${import.meta.env.BASE_URL.replace(/\/$/, '')}${symbolUrl(symbolPath)}`;
+}
 
 function scrollToElement(elementId) {
   document.getElementById(elementId)?.scrollIntoView?.();
@@ -98,6 +121,7 @@ function SymbolArticle({ symbol }) {
     [symbol.shardSymbols],
   );
   const subject = symbol.record ?? symbol.entry;
+  const contributionSubject = contributionSubjectOf(symbol);
   const generatedSections = symbol.record
     ? sectionsForRecord(symbol.record, {
         directory,
@@ -116,6 +140,12 @@ function SymbolArticle({ symbol }) {
         <title>{`${subject.qualifiedName} ${kindLabelOf(subject)} – ${SITE_NAME}`}</title>
         <Breadcrumbs items={breadcrumbItemsFor(symbol.record?.path ?? symbol.entry.path, directory)} />
         <SymbolHeader entry={symbol.entry} record={symbol.record} source={manifest.source} />
+        {contributionSubject ? (
+          <SuggestImprovementButton
+            subject={contributionSubject}
+            pageUrl={pageUrlOf(symbol.record?.path ?? symbol.entry.path)}
+          />
+        ) : null}
         {sections.map((pageSection) =>
           pageSection.collapsible ? (
             <CollapsibleSection

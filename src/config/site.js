@@ -13,3 +13,4 @@ export const FEATURED_SYMBOLS = Object.freeze([
   'xrpl::STObject',
   'xrpl::TER',
 ]);
+export const CONTRIBUTION_REPOSITORY_URL = 'https://github.com/BraedonKlock/XRPL-Core-Reference';

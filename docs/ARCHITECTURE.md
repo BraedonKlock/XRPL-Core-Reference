@@ -235,6 +235,21 @@ The layout follows the navigation model of Revit API Docs: a dark header, a left
   - match the query against Purpose text only;
   - append matches as a new, lowest ranking tier, so existing rankings and the 50 ms budget are unaffected.
 
+## Community contributions
+
+Every symbol page except namespace pages has a "Suggest an Improvement" button (`src/features/contributions/`). It collects suggested Developer Notes and turns them into a prefilled GitHub issue. It never changes documentation.
+
+- **Isolation.** `SymbolPage` passes the button a plain description built from data already on the page: the qualified name; the current overload (`signatureKey` and readable signature) on an overload page; or every overload on an overload-set page. The feature doesn't import Developer Notes code or symbol internals, and it makes no requests.
+- **Loading.** The form (`ContributionDialog`) is a separate chunk loaded on the first click. If it fails to load, a short message appears and the page keeps working.
+- **Form.** A native modal `<dialog>` (focus trapping, Escape, inert background) offers Purpose, Important notes and Code examples. Fields appear for the ticked categories, and text is kept when a category is unticked; only ticked categories are submitted. Validation names each problem in a summary and next to its field, then moves focus to the first one. A draft survives Cancel until the page changes, and the form resets after a hand-off to GitHub.
+- **Issue.** `contribution-issue.js` builds the title `Developer Notes: <qualified name>` and a Markdown body. The body has the symbol, the overload's readable signature and exact signature key, the page link, the chosen categories, and each example in a `cpp` fence. A fence is always longer than any run of backticks in the code, and indentation is preserved.
+  - The URL is `https://github.com/BraedonKlock/XRPL-Core-Reference/issues/new?title=…&body=…`, encoded with `URLSearchParams` and opened with `window.open(…, 'noopener,noreferrer')`. That is a navigation, not a form submission, so `form-action 'self'` still applies unchanged.
+  - **No `labels` parameter is sent.** GitHub returns 404 for a prefilled parameter the visitor lacks permission to use.
+- **Long contributions.** URLs longer than 8,000 characters fail with 414.
+  - For those, the full body is copied to the clipboard first, then GitHub opens with a short body asking the contributor to paste.
+  - If copying fails, GitHub isn't opened. The full text is shown read-only to copy by hand, with a link to the issue form.
+- **Trust.** Contributed text is only ever placed in form controls and the issue URL, never rendered. Everything is reviewed on GitHub before anyone adds it to `developer-notes/` by hand.
+
 ## Source categories
 
 `config/source-categories.js` maps repository paths to categories: `production` covers `include`, `src/libxrpl` and `src/xrpld`, and `test` covers `src/test`, `src/tests` and `src/benchmarks`. The selected categories set Doxygen's input and are recorded in the manifest. Every record and search row carries its category, so test symbols can be included and filtered later without schema changes.

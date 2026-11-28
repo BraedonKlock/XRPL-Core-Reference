@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
@@ -64,6 +64,14 @@ function rowNames(title) {
     .getAllByRole('link')
     .filter((link) => link.closest('td') === link.closest('tr').firstElementChild)
     .map((link) => link.textContent);
+}
+
+function settle() {
+  return new Promise((resolve) => setTimeout(resolve, 50));
+}
+
+async function expectScrolledTo(ids) {
+  await waitFor(() => expect(scrolledTo).toEqual(ids));
 }
 
 async function openClassPage(path = CLASS_PAGE) {
@@ -216,7 +224,7 @@ describe('member fragments', () => {
     await openClassPage(`${CLASS_PAGE}#member-view/8ca9df3f`);
     expect(toggle('Methods')).toHaveAttribute('aria-expanded', 'true');
     expect(document.getElementById('member-view/8ca9df3f')).toBeVisible();
-    expect(scrolledTo).toEqual(['member-view/8ca9df3f']);
+    await expectScrolledTo(['member-view/8ca9df3f']);
     expect(toggle('Fields')).toHaveAttribute('aria-expanded', 'false');
     expect(toggle('Private members')).toHaveAttribute('aria-expanded', 'false');
   });
@@ -225,22 +233,24 @@ describe('member fragments', () => {
     await openClassPage(`${CLASS_PAGE}#member-flags_`);
     expect(toggle('Private members')).toHaveAttribute('aria-expanded', 'true');
     expect(toggle('Methods')).toHaveAttribute('aria-expanded', 'false');
-    expect(scrolledTo).toEqual(['member-flags_']);
+    await expectScrolledTo(['member-flags_']);
   });
 
   it('opens a section from its existing section fragment', async () => {
     await openClassPage(`${CLASS_PAGE}#fields`);
     expect(toggle('Fields')).toHaveAttribute('aria-expanded', 'true');
-    expect(scrolledTo).toEqual(['fields']);
+    await expectScrolledTo(['fields']);
   });
 
   it('lets the reader collapse a section opened from a fragment', async () => {
     const user = userEvent.setup();
     await openClassPage(`${CLASS_PAGE}#member-tx`);
     expect(toggle('Fields')).toHaveAttribute('aria-expanded', 'true');
+    await expectScrolledTo(['member-tx']);
     await user.click(toggle('Fields'));
     expect(toggle('Fields')).toHaveAttribute('aria-expanded', 'false');
     await user.click(toggle('Fields'));
+    await settle();
     expect(scrolledTo).toEqual(['member-tx']);
   });
 
@@ -249,6 +259,7 @@ describe('member fragments', () => {
     for (const title of MEMBER_SECTIONS) {
       expect(toggle(title)).toHaveAttribute('aria-expanded', 'false');
     }
+    await settle();
     expect(scrolledTo).toEqual([]);
   });
 
@@ -256,7 +267,7 @@ describe('member fragments', () => {
     renderApp({ client: client(), path: '/symbols/xrpl/TERcodes#terRETRY' });
     const enumerators = await screen.findByRole('table', { name: 'Enumerators' });
     expect(within(enumerators).getByText('terRETRY').closest('tr')).toHaveAttribute('id', 'terRETRY');
-    expect(scrolledTo).toEqual(['terRETRY']);
+    await expectScrolledTo(['terRETRY']);
   });
 });
 
