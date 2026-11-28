@@ -166,8 +166,9 @@ export async function buildDataset({
     configSha256: extraction.doxygenConfigSha256,
   };
   const scope = { categories: extraction.categories, inputs: extraction.inputs };
+  const source = { ...extraction.source, tag: extraction.source.tag ?? null };
   const coverage = createCoverageReport({
-    source: extraction.source,
+    source,
     generatedAt,
     extractor,
     scope,
@@ -193,7 +194,7 @@ export async function buildDataset({
     upstreamLicenseText: readUpstreamLicense(sourceRoot),
     createManifest: (files) => ({
       schemaVersion: SCHEMA_VERSION,
-      source: extraction.source,
+      source,
       generation: {
         generatedAt,
         extractedAt: extraction.extractedAt,

@@ -10,3 +10,13 @@ export function sourceFileUrl(source, position) {
 export function shortCommitSha(commitSha) {
   return commitSha.slice(0, 7);
 }
+
+export function releaseUrl(source) {
+  return source.tag ? `${source.webUrl}/releases/tag/${encodeURIComponent(source.tag)}` : null;
+}
+
+export function revisionLabel(source) {
+  return source.tag
+    ? `rippled ${source.tag} · ${shortCommitSha(source.commitSha)}`
+    : `${source.repository}@${source.branch} ${shortCommitSha(source.commitSha)}`;
+}

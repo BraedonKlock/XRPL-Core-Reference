@@ -2,6 +2,7 @@ import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:f
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
+import { SCHEMA_VERSION } from '../../contract/constants.js';
 import { symbolShardSchema } from '../../contract/schema.js';
 import {
   assembleDataset,
@@ -66,7 +67,7 @@ describe('pipeline over the rippled subset fixture', () => {
     expect(resolved.pathCollisions).toEqual([]);
     expect(new Set(records.map((record) => record.path)).size).toBe(records.length);
     const validation = symbolShardSchema.safeParse({
-      schemaVersion: '1.0.0',
+      schemaVersion: SCHEMA_VERSION,
       commitSha: PINNED_COMMIT,
       shard: 'all',
       symbols: records,

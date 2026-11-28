@@ -113,11 +113,13 @@ The site needs no secrets. Never commit:
 
 Regenerating documentation and deploying the website are separate steps. Regenerating changes only local files; the website is unchanged until you deploy.
 
-1. Regenerate for an explicit commit of rippled `develop`:
+1. Regenerate for the pinned release (`SOURCE_RELEASE` in `contract/constants.js`, currently rippled 3.4.1):
 
    ```bash
-   npm run docs:generate -- --commit <full 40-character SHA>
+   npm run docs:generate
    ```
+
+   This fetches the release tag and stops unless it resolves to the pinned commit. To document a different release, change `SOURCE_RELEASE` (tag and full commit SHA) first. `npm run docs:generate -- --commit <full 40-character SHA>` documents an explicit, untagged `develop` commit instead.
 
 2. Validate and test it:
 
@@ -153,10 +155,10 @@ After either kind of rollback, run the checks in [Verifying the live site](#veri
 
 Replace `<domain>` with your Railway domain.
 
-1. **Home page:** `https://<domain>/` shows the overview and `XRPLF/rippled@develop c2534ff` in the header.
+1. **Home page:** `https://<domain>/` shows the overview and `rippled 3.4.1 · 00e6407` in the header.
 2. **Deep links:** open `https://<domain>/symbols/xrpl/detail/ApplyViewBase/open/3d5a0786` directly. It shows "Documentation inherited from xrpl::ReadView::open". Refresh: the page stays.
 3. **Search:** type `ApplyContext` in the header search, press Enter on the first suggestion, and the class page opens.
-4. **Source links:** on a method page, a source link opens `github.com/XRPLF/rippled/blob/c2534ff9c84422e00711da31629a76f3f59feb98/...` at the right line.
+4. **Source links:** on a method page, a source link opens `github.com/XRPLF/rippled/blob/00e640751460c137636fdb6dae6b4280de355d81/...` at the right line.
 5. **HTTPS:** the address bar shows a valid certificate. `http://<domain>/` should redirect to HTTPS; Railway's edge normally does this. If it does not, `Strict-Transport-Security` still keeps browsers on HTTPS after their first secure visit.
 6. **Console:** open the browser developer tools on several pages. There should be no errors and no failed requests.
 7. **Headers:**

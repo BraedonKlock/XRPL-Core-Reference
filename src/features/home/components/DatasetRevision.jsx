@@ -1,4 +1,4 @@
-import { commitUrl } from '../../../services/documentation/source-links.js';
+import { commitUrl, releaseUrl } from '../../../services/documentation/source-links.js';
 import styles from './HomePage.module.css';
 
 function formatDate(isoDate) {
@@ -15,8 +15,21 @@ export function DatasetRevision({ manifest }) {
           {source.repository}
         </a>
       </dd>
-      <dt>Branch</dt>
-      <dd>{source.branch}</dd>
+      {source.tag ? (
+        <>
+          <dt>Release</dt>
+          <dd>
+            <a href={releaseUrl(source)} rel="noreferrer">
+              rippled {source.tag}
+            </a>
+          </dd>
+        </>
+      ) : (
+        <>
+          <dt>Branch</dt>
+          <dd>{source.branch}</dd>
+        </>
+      )}
       <dt>Commit</dt>
       <dd>
         <a className={styles.mono} href={commitUrl(source)} rel="noreferrer">

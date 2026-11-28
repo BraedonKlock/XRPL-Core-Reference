@@ -1,3 +1,4 @@
+import { SOURCE_RELEASE } from '../../contract/constants.js';
 import { expandSection } from './support/site.js';
 import { expect, test } from './support/test.js';
 
@@ -14,13 +15,26 @@ async function openNavigationIfCollapsed(page) {
   }
 }
 
-test('overview identifies the documented develop commit', async ({ page, request }) => {
+test('overview identifies the documented release and commit', async ({ page, request }) => {
   const commitSha = await currentCommitSha(request);
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1, name: 'XRPLD C++ Reference' })).toBeVisible();
   await expect(page.getByRole('link', { name: commitSha })).toHaveAttribute(
     'href',
     `https://github.com/XRPLF/rippled/commit/${commitSha}`,
+  );
+  const releaseUrl = `https://github.com/XRPLF/rippled/releases/tag/${SOURCE_RELEASE.tag}`;
+  await expect(page.getByRole('banner')).toContainText(
+    `rippled ${SOURCE_RELEASE.tag} · ${commitSha.slice(0, 7)}`,
+  );
+  await expect(
+    page.getByRole('main').getByRole('link', { name: `rippled ${SOURCE_RELEASE.tag}` }),
+  ).toHaveAttribute('href', releaseUrl);
+  const footer = page.locator('footer');
+  await expect(footer).toContainText(`release ${SOURCE_RELEASE.tag} at ${commitSha.slice(0, 7)}`);
+  await expect(footer.getByRole('link', { name: SOURCE_RELEASE.tag, exact: true })).toHaveAttribute(
+    'href',
+    releaseUrl,
   );
   await expect(page).toHaveTitle('XRPLD C++ Reference');
   const logo = page

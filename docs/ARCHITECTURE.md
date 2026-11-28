@@ -40,7 +40,7 @@ src/
   utils/                     Symbol kind labels, expression text
   styles/                    Design tokens and global styles
 tests/
-  fixtures/rippled-subset/   Real Doxygen output and source for 25 rippled source files and 5 X-macro files at the pinned commit
+  fixtures/rippled-subset/   Real Doxygen output and source for 25 rippled source files and 5 X-macro files at develop commit c2534ff
   helpers/                   Record builders, fixture dataset server, app renderer
   integration/               End-to-end pipeline tests
   e2e/                       Playwright tests against the full generated dataset
@@ -57,8 +57,8 @@ Unit tests sit next to the modules they test (`*.test.js`).
 ## Pipeline
 
 ```
-XRPLF/rippled develop
-  │  extraction/git-repository.js     resolve develop (or --commit), verify ancestry, detached checkout, clean tree
+XRPLF/rippled release tag (SOURCE_RELEASE: 3.4.1)
+  │  extraction/git-repository.js     fetch the tag, require it to resolve to the pinned SHA, verify it is on develop, detached checkout, clean tree
   ▼
 Pinned commit SHA
   │  extraction/doxygen-runner.js     Doxygen 1.17.0 (checksum-verified) + config/Doxyfile.overlay
@@ -84,11 +84,17 @@ public/data/<sha>/                    atomically written; current.json written l
 
 ## Source revision pinning
 
-- `extract` resolves `origin/develop`, or verifies that `--commit` is reachable from it. It checks out the commit in detached mode, requires a clean tree, and re-checks `HEAD` after Doxygen finishes.
+- **The documented release is pinned in `contract/constants.js`** as `SOURCE_RELEASE`: rippled **3.4.1**, commit `00e640751460c137636fdb6dae6b4280de355d81`. It is the official, PGP-signed `3.4.1` release tag of `XRPLF/rippled`.
+- **`extract` defaults to the pinned release.** It fetches the tag and fails unless the tag resolves to exactly the pinned SHA, so a moved tag can't silently change the documentation. It also verifies that the commit is reachable from `origin/develop`.
+  - If the cached checkout is shallow, it first fetches `develop` history back to 30 days before the release, so that ancestry check can be computed.
+  - `--commit <sha>` remains an explicit override for an untagged `develop` commit, and is still required to be reachable from `develop`.
+  - Nothing tracks `develop` or the latest release automatically. Changing the documented release means editing `SOURCE_RELEASE` and regenerating.
+- It checks out the commit in detached mode, requires a clean tree, and re-checks `HEAD` after Doxygen finishes.
 - The extraction directory is named after the full commit SHA. `build` refuses to run unless the source checkout is still at that SHA with no modifications. The fixture uses a hashed source snapshot for the same check.
 - Every published file carries `schemaVersion` and `commitSha`. Integrity validation fails if any file disagrees.
 - The writer stages the dataset, swaps it into `public/data/<sha>/`, deletes datasets for other commits, and then writes `public/data/current.json`. A deployment therefore never mixes revisions.
-- `manifest.json` records the repository, branch, SHA, commit date, extraction and generation times, Doxygen version, configuration hash, generator version, input scope, and SHA-256 hashes of every top-level file.
+- `manifest.json` records the repository, branch, release tag (`source.tag`: `3.4.1`, or `null` for an untagged commit), SHA, commit date, extraction and generation times, Doxygen version, configuration hash, generator version, input scope, and SHA-256 hashes of every top-level file.
+- **The header, footer and overview display the release from the manifest:** `rippled 3.4.1 · 00e6407`, with links to the release page and the commit. Nothing is hard-coded. An untagged dataset (such as the test fixture) shows `XRPLF/rippled@develop <sha>` as before. The schema version is 1.1.0, which added `source.tag`.
 - GitHub links are not stored per record. The browser builds them from `manifest.source` and each record's `location`: `https://github.com/XRPLF/rippled/blob/<sha>/<file>#L<line>`.
 
 ## Symbol identity and URLs
@@ -162,7 +168,7 @@ public/data/current.json ──► manifest.json ──► navigation.json + sea
 
 ### Search
 
-`features/search/services/search-engine.js` is a small, deterministic ranking engine over the search index (18,134 rows for the pinned commit). It is used instead of a general fuzzy-search library because C++ identifiers need exact, explainable ranking. Matches rank in tiers:
+`features/search/services/search-engine.js` is a small, deterministic ranking engine over the search index (17,988 rows for rippled 3.4.1). It is used instead of a general fuzzy-search library because C++ identifiers need exact, explainable ranking. Matches rank in tiers:
 
 1. exact name, matching case;
 2. exact name, ignoring case;
@@ -264,7 +270,7 @@ Every symbol page except namespace pages has a contribution button (`src/feature
 ## Testing
 
 - Unit tests cover parsing, normalisation, every correction rule, exclusions, signature keys, URLs (including constructors, destructors, operators, conversions, templates, specialisations, overloads and collisions), scope and reference resolution, declarations, assembly, integrity and extraction support. The git pinning tests run against a temporary local repository.
-- `tests/integration/rippled-subset-pipeline.test.js` runs the full pipeline over real Doxygen output for 25 rippled source files from the pinned commit. Every correction rule fires on real source in this fixture. The test asserts known facts, such as `ApplyContext::view() const` returning a link to `xrpl/ApplyView`, `STTx` being `final`, and the derived classes of `ReadView`. It also checks that generation is deterministic and that tampering is detected.
+- `tests/integration/rippled-subset-pipeline.test.js` runs the full pipeline over real Doxygen output for 25 rippled source files from `develop` commit `c2534ff9c84422e00711da31629a76f3f59feb98`. The fixture deliberately stays at that snapshot when the published dataset moves to a release, because it tests the pipeline itself rather than the published site. Every correction rule fires on real source in this fixture. The test asserts known facts, such as `ApplyContext::view() const` returning a link to `xrpl/ApplyView`, `STTx` being `final`, and the derived classes of `ReadView`. It also checks that generation is deterministic and that tampering is detected.
 - `tests/integration/full-corpus.test.js` runs over the full local extraction when one exists, and skips otherwise.
 - `npm run docs:fixtures` regenerates the fixture from the pinned checkout and strips machine-specific paths.
 - **Browser unit and component tests** (Vitest with jsdom and React Testing Library) cover the dataset client, symbol directory, routes, source links, tree logic, the resource hook, feedback states, breadcrumbs, the theme toggle, the drawer and documentation rendering.

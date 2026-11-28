@@ -14,7 +14,30 @@ export async function ensureCheckout({ checkout, repositoryUrl, branch }) {
   await git(checkout, ['fetch', '--quiet', 'origin', `+refs/heads/${branch}:refs/remotes/origin/${branch}`]);
 }
 
+const ANCESTRY_HISTORY_MARGIN_DAYS = 30;
+const MILLISECONDS_PER_DAY = 24 * 60 * 60 * 1000;
+
+async function isShallowRepository(checkout) {
+  return (await git(checkout, ['rev-parse', '--is-shallow-repository'])) === 'true';
+}
+
+async function ensureHistorySince(checkout, commitSha, branch) {
+  if (!(await isShallowRepository(checkout))) {
+    return;
+  }
+  const committedAt = new Date(await git(checkout, ['show', '-s', '--format=%cI', commitSha]));
+  const since = new Date(committedAt.getTime() - ANCESTRY_HISTORY_MARGIN_DAYS * MILLISECONDS_PER_DAY);
+  await git(checkout, [
+    'fetch',
+    '--quiet',
+    `--shallow-since=${since.toISOString().slice(0, 10)}`,
+    'origin',
+    `+refs/heads/${branch}:refs/remotes/origin/${branch}`,
+  ]);
+}
+
 async function isAncestorOfBranch(checkout, commitSha, branch) {
+  await ensureHistorySince(checkout, commitSha, branch);
   try {
     await git(checkout, ['merge-base', '--is-ancestor', commitSha, `origin/${branch}`]);
     return true;
@@ -33,6 +56,23 @@ export async function resolveCommit({ checkout, branch, requestedCommit }) {
   );
   if (!(await isAncestorOfBranch(checkout, commitSha, branch))) {
     throw new Error(`Commit ${commitSha} is not reachable from origin/${branch}`);
+  }
+  return commitSha;
+}
+
+export async function resolveReleaseCommit({ checkout, branch, release }) {
+  const tagReference = `refs/tags/${release.tag}`;
+  await git(checkout, ['fetch', '--quiet', '--no-tags', 'origin', `+${tagReference}:${tagReference}`]);
+  const commitSha = commitShaSchema.parse(
+    await git(checkout, ['rev-parse', '--verify', `${tagReference}^{commit}`]),
+  );
+  if (commitSha !== release.commitSha) {
+    throw new Error(
+      `Release tag ${release.tag} resolves to ${commitSha}, but the pinned release expects ${release.commitSha}`,
+    );
+  }
+  if (!(await isAncestorOfBranch(checkout, commitSha, branch))) {
+    throw new Error(`Release ${release.tag} (${commitSha}) is not reachable from origin/${branch}`);
   }
   return commitSha;
 }

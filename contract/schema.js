@@ -310,18 +310,28 @@ const fileEntrySchema = z.strictObject({
   sha256: z.string().check(z.regex(SHA256_PATTERN)),
 });
 
-export const sourceRevisionSchema = z.strictObject({
+const sourceRevisionShape = {
   repository: nonEmptyString(),
   repositoryUrl: z.url(),
   webUrl: z.url(),
   branch: nonEmptyString(),
   commitSha: commitShaSchema,
   commitDate: z.iso.datetime({ offset: true }),
+};
+
+export const sourceRevisionSchema = z.strictObject({
+  ...sourceRevisionShape,
+  tag: z.optional(z.nullable(nonEmptyString())),
+});
+
+export const manifestSourceSchema = z.strictObject({
+  ...sourceRevisionShape,
+  tag: z.nullable(nonEmptyString()),
 });
 
 export const manifestSchema = z.strictObject({
   schemaVersion: z.literal(SCHEMA_VERSION),
-  source: sourceRevisionSchema,
+  source: manifestSourceSchema,
   generation: z.strictObject({
     generatedAt: z.iso.datetime(),
     extractedAt: z.iso.datetime(),

@@ -1,10 +1,15 @@
-export const SCHEMA_VERSION = '1.0.0';
+export const SCHEMA_VERSION = '1.1.0';
 
 export const SOURCE_REPOSITORY = Object.freeze({
   name: 'XRPLF/rippled',
   url: 'https://github.com/XRPLF/rippled.git',
   webUrl: 'https://github.com/XRPLF/rippled',
   branch: 'develop',
+});
+
+export const SOURCE_RELEASE = Object.freeze({
+  tag: '3.4.1',
+  commitSha: '00e640751460c137636fdb6dae6b4280de355d81',
 });
 
 export const COMPOUND_KINDS = Object.freeze(['namespace', 'class', 'struct', 'union', 'concept']);

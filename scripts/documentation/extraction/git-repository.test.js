@@ -10,6 +10,7 @@ import {
   readCommitDate,
   readHeadCommit,
   resolveCommit,
+  resolveReleaseCommit,
 } from './git-repository.js';
 
 const TEST_GIT_IDENTITY = [
@@ -47,7 +48,9 @@ describe('git repository pinning', () => {
     commits.second = commitFile(origin, 'a.h', 'second');
     git(origin, 'checkout', '--quiet', '-b', 'feature');
     commits.feature = commitFile(origin, 'b.h', 'feature');
+    git(origin, 'tag', '-a', 'feature-only', '-m', 'Not on develop');
     git(origin, 'checkout', '--quiet', 'develop');
+    git(origin, 'tag', '-a', '1.0.0', '-m', 'Version 1.0.0 release', commits.first);
   });
 
   afterAll(() => rmSync(workspace, { recursive: true, force: true }));
@@ -75,5 +78,69 @@ describe('git repository pinning', () => {
     await expect(assertCheckoutAtCommit(checkout, commits.second)).rejects.toThrow(/dataset is pinned/);
     writeFileSync(join(checkout, 'a.h'), 'modified');
     await expect(assertCheckoutAtCommit(checkout, commits.first)).rejects.toThrow(/local modifications/);
+  });
+
+  it('pins an official release tag that resolves to the expected commit', async () => {
+    await ensureCheckout({ checkout, repositoryUrl: origin, branch: 'develop' });
+    expect(
+      await resolveReleaseCommit({
+        checkout,
+        branch: 'develop',
+        release: { tag: '1.0.0', commitSha: commits.first },
+      }),
+    ).toBe(commits.first);
+  });
+
+  it('refuses a release tag that resolves to a different commit', async () => {
+    await expect(
+      resolveReleaseCommit({
+        checkout,
+        branch: 'develop',
+        release: { tag: '1.0.0', commitSha: commits.second },
+      }),
+    ).rejects.toThrow(
+      `Release tag 1.0.0 resolves to ${commits.first}, but the pinned release expects ${commits.second}`,
+    );
+  });
+
+  it('refuses a release tag that is not reachable from the branch', async () => {
+    await expect(
+      resolveReleaseCommit({
+        checkout,
+        branch: 'develop',
+        release: { tag: 'feature-only', commitSha: commits.feature },
+      }),
+    ).rejects.toThrow(`Release feature-only (${commits.feature}) is not reachable from origin/develop`);
+  });
+
+  it('refuses a release tag that does not exist', async () => {
+    await expect(
+      resolveReleaseCommit({
+        checkout,
+        branch: 'develop',
+        release: { tag: '9.9.9', commitSha: commits.first },
+      }),
+    ).rejects.toThrow();
+  });
+
+  it('verifies release ancestry from a shallow checkout', async () => {
+    const shallow = join(workspace, 'shallow');
+    execFileSync('git', [
+      'clone',
+      '--quiet',
+      '--depth=1',
+      '--branch',
+      'develop',
+      `file://${origin}`,
+      shallow,
+    ]);
+    expect(git(shallow, 'rev-parse', '--is-shallow-repository')).toBe('true');
+    expect(
+      await resolveReleaseCommit({
+        checkout: shallow,
+        branch: 'develop',
+        release: { tag: '1.0.0', commitSha: commits.first },
+      }),
+    ).toBe(commits.first);
   });
 });

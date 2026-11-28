@@ -2,9 +2,10 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { normalizeExtraction, resolveSymbols } from '../../scripts/documentation/build-dataset.js';
+import { SOURCE_RELEASE } from '../../contract/constants.js';
 import { PROJECT_PATHS } from '../../scripts/documentation/config/pipeline-config.js';
 
-const PINNED_COMMIT = 'c2534ff9c84422e00711da31629a76f3f59feb98';
+const PINNED_COMMIT = SOURCE_RELEASE.commitSha;
 const EXTRACTION = join(PROJECT_PATHS.extractionsDirectory, PINNED_COMMIT);
 const hasLocalExtraction =
   existsSync(join(EXTRACTION, 'xml', 'index.xml')) && existsSync(PROJECT_PATHS.sourceCheckout);

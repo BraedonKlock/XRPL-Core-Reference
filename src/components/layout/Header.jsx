@@ -1,7 +1,7 @@
 import { Link } from 'react-router';
 import { HOME_ROUTE } from '../../config/routes.js';
 import { SITE_NAME } from '../../config/site.js';
-import { shortCommitSha } from '../../services/documentation/source-links.js';
+import { revisionLabel } from '../../services/documentation/source-links.js';
 import { ThemeToggle } from '../ui/ThemeToggle.jsx';
 import styles from './Header.module.css';
 
@@ -29,9 +29,7 @@ export function Header({
       <Link to={HOME_ROUTE} className={styles.brand}>
         <span className={styles.logo} aria-hidden="true" />
         <span className={styles.title}>{SITE_NAME}</span>
-        <span className={styles.revision}>
-          {source.repository}@{source.branch} {shortCommitSha(source.commitSha)}
-        </span>
+        <span className={styles.revision}>{revisionLabel(source)}</span>
       </Link>
       {search}
       <div className={styles.actions}>

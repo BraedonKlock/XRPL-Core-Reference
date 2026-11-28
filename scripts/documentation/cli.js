@@ -10,14 +10,14 @@ import { validatePublishedDataset } from './validation/validate-dataset.js';
 const USAGE = `Usage: node scripts/documentation/cli.js <command> [options]
 
 Commands:
-  extract     Pin XRPLF/rippled develop and run Doxygen
+  extract     Pin the XRPLF/rippled release in SOURCE_RELEASE and run Doxygen
   build       Build the dataset from an existing extraction
   generate    Extract and build
   validate    Validate the published dataset in public/data
   fixtures    Regenerate the rippled subset test fixture from the pinned checkout
 
 Options:
-  --commit <sha>          Pin a specific develop commit instead of the branch tip
+  --commit <sha>          Pin an explicit develop commit instead of the pinned release
   --categories <list>     Comma-separated source categories (default: production)
   --output <directory>    Dataset output directory (default: public/data)`;
 

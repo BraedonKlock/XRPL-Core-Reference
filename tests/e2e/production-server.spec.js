@@ -1,3 +1,4 @@
+import { SOURCE_RELEASE } from '../../contract/constants.js';
 import { ANALYTICS_SCRIPT_URL, expect, test } from './support/test.js';
 
 const PAGES = Object.freeze([
@@ -141,14 +142,15 @@ test('documents carry the security headers', async ({ request }) => {
   }
 });
 
-test('the served dataset is the pinned rippled commit', async ({ request }) => {
+test('the served dataset is the pinned rippled release', async ({ request }) => {
   const pointer = await (await request.get('/data/current.json')).json();
-  expect(pointer.commitSha).toBe('c2534ff9c84422e00711da31629a76f3f59feb98');
+  expect(pointer.commitSha).toBe(SOURCE_RELEASE.commitSha);
   const manifest = await (await request.get(`/data/${pointer.manifest}`)).json();
   expect(manifest.source).toMatchObject({
     repository: 'XRPLF/rippled',
     branch: 'develop',
     commitSha: pointer.commitSha,
+    tag: SOURCE_RELEASE.tag,
   });
 });
 

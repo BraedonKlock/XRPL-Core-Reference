@@ -1,4 +1,4 @@
-import { commitUrl, shortCommitSha } from '../../services/documentation/source-links.js';
+import { commitUrl, releaseUrl, shortCommitSha } from '../../services/documentation/source-links.js';
 import styles from './Footer.module.css';
 
 export function Footer({ source, generatedAt, upstreamLicenseUrl }) {
@@ -9,7 +9,19 @@ export function Footer({ source, generatedAt, upstreamLicenseUrl }) {
         <a className="inline-link" href={source.webUrl} rel="noreferrer">
           {source.repository}
         </a>{' '}
-        on <strong>{source.branch}</strong> at{' '}
+        {source.tag ? (
+          <>
+            release{' '}
+            <a className="inline-link" href={releaseUrl(source)} rel="noreferrer">
+              <strong>{source.tag}</strong>
+            </a>
+          </>
+        ) : (
+          <>
+            on <strong>{source.branch}</strong>
+          </>
+        )}{' '}
+        at{' '}
         <a className={`${styles.commit} inline-link`} href={commitUrl(source)} rel="noreferrer">
           {shortCommitSha(source.commitSha)}
         </a>

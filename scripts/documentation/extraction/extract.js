@@ -1,5 +1,5 @@
 import { join } from 'node:path';
-import { SOURCE_REPOSITORY } from '../../../contract/constants.js';
+import { SOURCE_RELEASE, SOURCE_REPOSITORY } from '../../../contract/constants.js';
 import { PROJECT_PATHS } from '../config/pipeline-config.js';
 import { inputsForCategories } from '../config/source-categories.js';
 import { ensureDoxygen } from './doxygen-installation.js';
@@ -11,13 +11,14 @@ import {
   ensureCheckout,
   readCommitDate,
   resolveCommit,
+  resolveReleaseCommit,
 } from './git-repository.js';
 
 export function extractionDirectoryFor(extractionsDirectory, commitSha) {
   return join(extractionsDirectory, commitSha);
 }
 
-export function createSourceRevision(commitSha, commitDate) {
+export function createSourceRevision(commitSha, commitDate, tag = null) {
   return {
     repository: SOURCE_REPOSITORY.name,
     repositoryUrl: SOURCE_REPOSITORY.url,
@@ -25,7 +26,25 @@ export function createSourceRevision(commitSha, commitDate) {
     branch: SOURCE_REPOSITORY.branch,
     commitSha,
     commitDate,
+    tag,
   };
+}
+
+async function resolveSourceCommit(config) {
+  if (config.requestedCommit) {
+    const commitSha = await resolveCommit({
+      checkout: config.sourceCheckout,
+      branch: SOURCE_REPOSITORY.branch,
+      requestedCommit: config.requestedCommit,
+    });
+    return { commitSha, tag: commitSha === SOURCE_RELEASE.commitSha ? SOURCE_RELEASE.tag : null };
+  }
+  const commitSha = await resolveReleaseCommit({
+    checkout: config.sourceCheckout,
+    branch: SOURCE_REPOSITORY.branch,
+    release: SOURCE_RELEASE,
+  });
+  return { commitSha, tag: SOURCE_RELEASE.tag };
 }
 
 export async function extractDocumentation(config, log) {
@@ -36,12 +55,12 @@ export async function extractDocumentation(config, log) {
     repositoryUrl: SOURCE_REPOSITORY.url,
     branch: SOURCE_REPOSITORY.branch,
   });
-  const commitSha = await resolveCommit({
-    checkout: config.sourceCheckout,
-    branch: SOURCE_REPOSITORY.branch,
-    requestedCommit: config.requestedCommit,
-  });
-  log(`Pinned ${SOURCE_REPOSITORY.name}@${SOURCE_REPOSITORY.branch} to ${commitSha}`);
+  const { commitSha, tag } = await resolveSourceCommit(config);
+  log(
+    tag
+      ? `Pinned ${SOURCE_REPOSITORY.name} release ${tag} to ${commitSha}`
+      : `Pinned ${SOURCE_REPOSITORY.name}@${SOURCE_REPOSITORY.branch} to ${commitSha}`,
+  );
   await checkoutPinnedCommit(config.sourceCheckout, commitSha);
 
   const inputs = inputsForCategories(config.categories);
@@ -56,7 +75,7 @@ export async function extractDocumentation(config, log) {
   await assertCheckoutAtCommit(config.sourceCheckout, commitSha);
 
   const record = writeExtractionRecord(extractionDirectory, {
-    source: createSourceRevision(commitSha, await readCommitDate(config.sourceCheckout, commitSha)),
+    source: createSourceRevision(commitSha, await readCommitDate(config.sourceCheckout, commitSha), tag),
     extractedAt: new Date().toISOString(),
     doxygenVersion: doxygen.version,
     doxygenConfigSha256: run.configSha256,

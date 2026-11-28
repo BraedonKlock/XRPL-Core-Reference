@@ -2,6 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
+import { SOURCE_RELEASE } from '../../contract/constants.js';
 import { PROJECT_PATHS } from '../../scripts/documentation/config/pipeline-config.js';
 import { checkDatasetIntegrity } from '../../scripts/documentation/validation/dataset-integrity.js';
 import { buildFixtureDataset } from '../helpers/fixture-dataset.js';
@@ -67,9 +68,10 @@ function describeDatasetConsistency(label, loadContext) {
   describe(label, () => {
     let dataset;
     let sourceRoot;
+    let expectedRelease;
 
     beforeAll(async () => {
-      ({ dataset, sourceRoot } = await loadContext());
+      ({ dataset, sourceRoot, expectedRelease } = await loadContext());
     });
 
     it('comes entirely from one pinned commit', () => {
@@ -77,6 +79,10 @@ function describeDatasetConsistency(label, loadContext) {
       expect(manifest.source.commitSha).toBe(pointer.commitSha);
       expect(manifest.source.repository).toBe('XRPLF/rippled');
       expect(manifest.source.branch).toBe('develop');
+      expect(manifest.source.tag).toBe(expectedRelease?.tag ?? null);
+      if (expectedRelease) {
+        expect(manifest.source.commitSha).toBe(expectedRelease.commitSha);
+      }
       const commits = new Set(
         [searchIndex, navigation, relationships, ...shards].map((file) => file.commitSha),
       );
@@ -232,6 +238,7 @@ function describeDatasetConsistency(label, loadContext) {
 describeDatasetConsistency('fixture dataset consistency', async () => ({
   dataset: loadDataset(await buildFixtureDataset()),
   sourceRoot: join(PROJECT_PATHS.fixtureDirectory, 'source'),
+  expectedRelease: null,
 }));
 
 const PUBLISHED_POINTER = join(PROJECT_PATHS.datasetOutputDirectory, 'current.json');
@@ -243,5 +250,6 @@ describe.skipIf(!canCheckPublishedDataset)('published dataset', () => {
   describeDatasetConsistency('consistency', async () => ({
     dataset: loadDataset(PROJECT_PATHS.datasetOutputDirectory),
     sourceRoot: PROJECT_PATHS.sourceCheckout,
+    expectedRelease: SOURCE_RELEASE,
   }));
 });
