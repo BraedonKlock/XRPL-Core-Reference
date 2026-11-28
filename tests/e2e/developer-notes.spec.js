@@ -15,8 +15,8 @@ function publishedExampleTitles(signature) {
 }
 
 async function expectSharedNotes(page) {
-  await page.getByRole('button', { name: 'Developer notes' }).click();
-  const notes = page.getByRole('region', { name: 'Developer notes' });
+  await page.getByRole('button', { name: 'Developer notes', exact: true }).click();
+  const notes = page.getByRole('region', { name: 'Developer notes', exact: true });
   await expect(notes.getByRole('heading', { level: 3 })).toHaveText(['Purpose', 'Important notes']);
   await expect(notes).toContainText(PURPOSE);
   await expect(notes).toContainText(IMPORTANT_NOTES);
@@ -27,7 +27,7 @@ test.describe('developer notes in the production build', () => {
   test('the isXRP entry is shared by the overload set and every overload', async ({ page }) => {
     await openPage(page, OVERLOAD_SET_PAGE);
     await expectSharedNotes(page);
-    await expect(page.getByRole('button', { name: 'Code examples' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Code examples', exact: true })).toHaveCount(0);
     const overloadLinks = page.getByRole('table', { name: 'Overloads' }).getByRole('link');
     await expect(overloadLinks).toHaveCount(7);
     const overloadPaths = await overloadLinks.evaluateAll((links) =>
@@ -52,14 +52,14 @@ test.describe('developer notes in the production build', () => {
     };
     for (const [path, titles] of Object.entries(expectations)) {
       await openPage(page, path);
-      await expect(page.getByRole('button', { name: 'Developer notes' })).toBeVisible();
-      const toggle = page.getByRole('button', { name: 'Code examples' });
+      await expect(page.getByRole('button', { name: 'Developer notes', exact: true })).toBeVisible();
+      const toggle = page.getByRole('button', { name: 'Code examples', exact: true });
       if (titles.length === 0) {
         await expect(toggle).toHaveCount(0);
       } else {
         await toggle.click();
         await expect(
-          page.getByRole('region', { name: 'Code examples' }).getByRole('heading', { level: 3 }),
+          page.getByRole('region', { name: 'Code examples', exact: true }).getByRole('heading', { level: 3 }),
         ).toHaveText(titles);
       }
     }
@@ -68,6 +68,6 @@ test.describe('developer notes in the production build', () => {
   test('pages without notes have no developer sections', async ({ page }) => {
     await openPage(page, '/symbols/xrpl/ApplyContext');
     await expect(page.getByRole('heading', { level: 2, name: 'Description' })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Developer notes' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Developer notes', exact: true })).toHaveCount(0);
   });
 });

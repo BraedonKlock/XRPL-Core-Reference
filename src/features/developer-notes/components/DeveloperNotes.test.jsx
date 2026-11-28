@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { CollapsibleSection } from '../../../components/layout/CollapsibleSection.jsx';
-import { developerNoteSections } from './developer-note-sections.jsx';
+import { developerNoteSections, hasPublishedNotes } from './developer-note-sections.jsx';
 
 const COMMIT = 'c2534ff9c84422e00711da31629a76f3f59feb98';
 const PATHS = Object.freeze({
@@ -238,5 +238,31 @@ describe('developer notes sections', () => {
     });
     expect(button).toHaveTextContent(/^Copy$/);
     expect(within(region).getByRole('status')).toBeEmptyDOMElement();
+  });
+});
+
+describe('published notes', () => {
+  const published = (entry, examples = entry?.examples ?? []) => hasPublishedNotes({ entry, examples });
+
+  it('is false without an entry', () => {
+    expect(published(null, [])).toBe(false);
+  });
+
+  it('is true when any single category has content', () => {
+    expect(published(note({ purpose: 'Why.' }))).toBe(true);
+    expect(published(note({ importantNotes: 'Careful.' }))).toBe(true);
+    expect(published(note(), [example('Only an example')])).toBe(true);
+  });
+
+  it('counts only the examples shown on this page', () => {
+    const familyWithExamples = note({ examples: [example('For another overload')] });
+    expect(published(familyWithExamples, [])).toBe(false);
+    expect(published(familyWithExamples, familyWithExamples.examples)).toBe(true);
+  });
+
+  it('ignores drafts', () => {
+    expect(published(note({ draft: true, purpose: 'Unreviewed.' }))).toBe(false);
+    expect(published(note(), [example('Unreviewed', { draft: true })])).toBe(false);
+    expect(published(note(), [example('Unreviewed', { draft: true }), example('Reviewed')])).toBe(true);
   });
 });

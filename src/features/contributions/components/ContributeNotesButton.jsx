@@ -1,5 +1,10 @@
 import { lazy, Suspense, useRef, useState } from 'react';
-import styles from './SuggestImprovementButton.module.css';
+import styles from './ContributeNotesButton.module.css';
+
+export const CONTRIBUTE_LABELS = Object.freeze({
+  absent: 'Add Developer Notes',
+  present: 'Improve Developer Notes',
+});
 
 function ContributionUnavailable() {
   return (
@@ -16,7 +21,7 @@ const ContributionDialog = lazy(() =>
   ),
 );
 
-export function SuggestImprovementButton({ subject, pageUrl }) {
+export function ContributeNotesButton({ subject, pageUrl, notesState }) {
   const [isOpen, setOpen] = useState(false);
   const [hasOpened, setHasOpened] = useState(false);
   const buttonReference = useRef(null);
@@ -32,15 +37,21 @@ export function SuggestImprovementButton({ subject, pageUrl }) {
 
   return (
     <div className={styles.actions}>
-      <button
-        ref={buttonReference}
-        type="button"
-        className={styles.button}
-        aria-haspopup="dialog"
-        onClick={open}
-      >
-        Suggest an Improvement
-      </button>
+      {notesState === 'loading' ? (
+        <span className={`${styles.button} ${styles.placeholder}`} aria-hidden="true">
+          {CONTRIBUTE_LABELS.present}
+        </span>
+      ) : (
+        <button
+          ref={buttonReference}
+          type="button"
+          className={styles.button}
+          aria-haspopup="dialog"
+          onClick={open}
+        >
+          {CONTRIBUTE_LABELS[notesState] ?? CONTRIBUTE_LABELS.absent}
+        </button>
+      )}
       {hasOpened ? (
         <Suspense fallback={null}>
           <ContributionDialog subject={subject} pageUrl={pageUrl} isOpen={isOpen} onClose={close} />

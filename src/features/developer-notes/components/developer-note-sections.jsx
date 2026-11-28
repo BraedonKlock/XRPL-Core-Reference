@@ -92,6 +92,13 @@ function ExamplesContent({ entry, examples, context }) {
   );
 }
 
+export function hasPublishedNotes({ entry, examples }) {
+  if (!entry || entry.draft) {
+    return false;
+  }
+  return hasNotes(entry) || examples.some((example) => !example.draft);
+}
+
 export function developerNoteSections({ entry, examples }, context) {
   if (!entry) {
     return [];

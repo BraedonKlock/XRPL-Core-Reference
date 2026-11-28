@@ -46,17 +46,17 @@ async function openNotedPage(page) {
   );
   await page.goto(NOTED_PAGE);
   await page
-    .getByRole('button', { name: SECTION_NAMES[0] })
+    .getByRole('button', { name: SECTION_NAMES[0], exact: true })
     .waitFor({ state: 'visible', timeout: DEV_SERVER_LOAD_TIMEOUT_MS });
 }
 
 async function expandWithKeyboard(page, name) {
-  const toggle = page.getByRole('button', { name });
+  const toggle = page.getByRole('button', { name, exact: true });
   await expect(toggle).toHaveAttribute('aria-expanded', 'false');
   await toggle.focus();
   await page.keyboard.press('Enter');
   await expect(toggle).toHaveAttribute('aria-expanded', 'true');
-  return page.getByRole('region', { name });
+  return page.getByRole('region', { name, exact: true });
 }
 
 test.describe('developer notes in the authoring preview', () => {

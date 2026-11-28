@@ -17,6 +17,12 @@
   cursor: pointer;
 }
 
+.placeholder {
+  display: inline-flex;
+  align-items: center;
+  visibility: hidden;
+}
+
 .button:hover {
   background: var(--color-surface-hover);
 }

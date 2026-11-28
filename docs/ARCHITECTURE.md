@@ -239,8 +239,13 @@ The layout follows the navigation model of Revit API Docs: a dark header, a left
 
 ## Community contributions
 
-Every symbol page except namespace pages has a "Suggest an Improvement" button (`src/features/contributions/`). It collects suggested Developer Notes and turns them into a prefilled GitHub issue. It never changes documentation.
+Every symbol page except namespace pages has a contribution button (`src/features/contributions/`). It reads "Improve Developer Notes" when the page shows published notes, and "Add Developer Notes" otherwise. It collects suggested Developer Notes and turns them into a prefilled GitHub issue. It never changes documentation.
 
+- **Label.** The label is decided by `hasPublishedNotes` in the lazily loaded Developer Notes module, using the same per-page lookup that renders the notes.
+  - Purpose or Important notes count wherever they are shown, which for a function family is the overload list and every overload.
+  - Code examples count only on their own overload's page.
+  - Draft entries and draft examples don't count.
+  - While notes load, an invisible placeholder of the same size holds the space, so the label never changes after it appears. If the notes can't load, the page shows none and the label is "Add Developer Notes".
 - **Isolation.** `SymbolPage` passes the button a plain description built from data already on the page: the qualified name; the current overload (`signatureKey` and readable signature) on an overload page; or every overload on an overload-set page. The feature doesn't import Developer Notes code or symbol internals, and it makes no requests.
 - **Loading.** The form (`ContributionDialog`) is a separate chunk loaded on the first click. If it fails to load, a short message appears and the page keeps working.
 - **Form.** A native modal `<dialog>` (focus trapping, Escape, inert background) offers Purpose, Important notes and Code examples. Fields appear for the ticked categories, and text is kept when a category is unticked; only ticked categories are submitted. Validation names each problem in a summary and next to its field, then moves focus to the first one. A draft survives Cancel until the page changes, and the form resets after a hand-off to GitHub.

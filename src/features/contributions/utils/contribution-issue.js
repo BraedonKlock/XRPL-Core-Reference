@@ -7,7 +7,7 @@ export const CATEGORY_LABELS = Object.freeze({
 export const CATEGORY_ORDER = Object.freeze(['purpose', 'importantNotes', 'examples']);
 
 const FOOTER =
-  '_Suggested with the "Suggest an Improvement" form on xrpld.dev. Developer Notes are reviewed before they are published._';
+  '_Suggested with the Developer Notes contribution form on xrpld.dev. Developer Notes are reviewed before they are published._';
 
 function longestRun(text, character) {
   let longest = 0;

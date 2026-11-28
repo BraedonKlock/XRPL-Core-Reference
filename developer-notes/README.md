@@ -6,7 +6,7 @@ Hand-written guidance shown on symbol pages, alongside the generated Doxygen doc
 - Files live anywhere under `developer-notes/` and are committed to git. Doxygen generation never touches this directory.
 - A symbol without a file renders exactly as before.
 
-Visitors can also suggest notes with the **Suggest an Improvement** button on symbol pages. It opens a prefilled GitHub issue. The issue includes the exact `signature` for each example, ready to paste into `examples[].signature`. Suggestions are only added here after review.
+Visitors can also suggest notes from any symbol page. The button reads **Add Developer Notes**, or **Improve Developer Notes** when the page already shows published notes. It opens a prefilled GitHub issue. The issue includes the exact `signature` for each example, ready to paste into `examples[].signature`. Suggestions are only added here after review.
 
 ## Example
 

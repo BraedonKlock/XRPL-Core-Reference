@@ -90,7 +90,7 @@ describe('contribution issues', () => {
         '```',
         '',
         '---',
-        '_Suggested with the "Suggest an Improvement" form on xrpld.dev. Developer Notes are reviewed before they are published._',
+        '_Suggested with the Developer Notes contribution form on xrpld.dev. Developer Notes are reviewed before they are published._',
         '',
       ].join('\n'),
     );

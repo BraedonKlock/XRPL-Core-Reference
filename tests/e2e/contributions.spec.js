@@ -19,7 +19,7 @@ test.beforeEach(async ({ page }) => {
 
 async function openForm(page, path) {
   await openPage(page, path);
-  await page.getByRole('button', { name: 'Suggest an Improvement' }).click();
+  await page.getByRole('button', { name: 'Improve Developer Notes' }).click();
   const dialog = page.getByRole('dialog', { name: 'Contribute Developer Notes' });
   await expect(dialog).toBeVisible();
   return dialog;
@@ -107,7 +107,7 @@ test.describe('contribution form', () => {
 
   test('works with the keyboard, keeps focus inside and returns it on Escape', async ({ page }) => {
     await openPage(page, OVERLOAD_PAGE);
-    const button = page.getByRole('button', { name: 'Suggest an Improvement' });
+    const button = page.getByRole('button', { name: 'Improve Developer Notes' });
     await button.focus();
     await page.keyboard.press('Enter');
     const dialog = page.getByRole('dialog', { name: 'Contribute Developer Notes' });
@@ -180,8 +180,31 @@ test.describe('contribution form', () => {
     await expect(submit).toBeInViewport();
   });
 
+  test('shows one contextual label from the first render, without flickering', async ({ page }) => {
+    await page.addInitScript(() => {
+      window.contributionLabels = [];
+      const record = () => {
+        for (const button of document.querySelectorAll('button')) {
+          const label = button.textContent.trim();
+          if (/Developer Notes$/.test(label) && window.contributionLabels.at(-1) !== label) {
+            window.contributionLabels.push(label);
+          }
+        }
+      };
+      new MutationObserver(record).observe(document, { subtree: true, childList: true, characterData: true });
+    });
+    await openPage(page, OVERLOAD_PAGE);
+    await expect(page.getByRole('button', { name: 'Improve Developer Notes' })).toBeVisible();
+    expect(await page.evaluate(() => window.contributionLabels)).toEqual(['Improve Developer Notes']);
+
+    await page.goto('/symbols/xrpl/ApplyContext');
+    await expect(page.getByRole('button', { name: 'Add Developer Notes' })).toBeVisible();
+    expect(await page.evaluate(() => window.contributionLabels)).toEqual(['Add Developer Notes']);
+  });
+
   test('is not offered on namespace pages', async ({ page }) => {
     await openPage(page, '/symbols/xrpl');
-    await expect(page.getByRole('button', { name: 'Suggest an Improvement' })).toHaveCount(0);
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await expect(page.getByRole('button', { name: /Developer Notes$/ })).toHaveCount(0);
   });
 });

@@ -10,7 +10,7 @@ import { TableOfContents } from '../../../components/navigation/TableOfContents.
 import { symbolPathFromPathname, symbolUrl } from '../../../config/routes.js';
 import { SITE_NAME } from '../../../config/site.js';
 import { useDataset } from '../../../hooks/useDataset.js';
-import { SuggestImprovementButton } from '../../contributions/components/SuggestImprovementButton.jsx';
+import { ContributeNotesButton } from '../../contributions/components/ContributeNotesButton.jsx';
 import { useDeveloperNotes } from '../../developer-notes/hooks/useDeveloperNotes.js';
 import { kindLabelOf } from '../../../utils/symbol-kinds.js';
 import { useSymbolRecords } from '../hooks/useSymbolRecords.js';
@@ -100,22 +100,29 @@ function useFragmentNavigation(sections) {
   return { openSectionIds, setSectionOpen };
 }
 
-function useDeveloperNoteSections(symbol) {
+function useDeveloperNoteState(symbol) {
   const { directory, manifest } = useDataset();
   const notes = useDeveloperNotes();
-  if (notes.status !== 'ready') {
-    return [];
+  if (notes.status === 'loading') {
+    return { sections: [], notesState: 'loading' };
   }
-  const { catalog, sectionsFor } = notes.value;
-  return sectionsFor(catalog.notesFor({ record: symbol.record, entry: symbol.entry }), {
-    commitSha: manifest.source.commitSha,
-    resolveReference: (target) => catalog.resolve(target, directory),
-  });
+  if (notes.status !== 'ready') {
+    return { sections: [], notesState: 'absent' };
+  }
+  const { catalog, sectionsFor, hasPublishedNotes } = notes.value;
+  const pageNotes = catalog.notesFor({ record: symbol.record, entry: symbol.entry });
+  return {
+    sections: sectionsFor(pageNotes, {
+      commitSha: manifest.source.commitSha,
+      resolveReference: (target) => catalog.resolve(target, directory),
+    }),
+    notesState: hasPublishedNotes(pageNotes) ? 'present' : 'absent',
+  };
 }
 
 function SymbolArticle({ symbol }) {
   const { directory, manifest } = useDataset();
-  const noteSections = useDeveloperNoteSections(symbol);
+  const { sections: noteSections, notesState } = useDeveloperNoteState(symbol);
   const symbolsByPath = useMemo(
     () => new Map(symbol.shardSymbols.map((record) => [record.path, record])),
     [symbol.shardSymbols],
@@ -141,8 +148,9 @@ function SymbolArticle({ symbol }) {
         <Breadcrumbs items={breadcrumbItemsFor(symbol.record?.path ?? symbol.entry.path, directory)} />
         <SymbolHeader entry={symbol.entry} record={symbol.record} source={manifest.source} />
         {contributionSubject ? (
-          <SuggestImprovementButton
+          <ContributeNotesButton
             subject={contributionSubject}
+            notesState={notesState}
             pageUrl={pageUrlOf(symbol.record?.path ?? symbol.entry.path)}
           />
         ) : null}

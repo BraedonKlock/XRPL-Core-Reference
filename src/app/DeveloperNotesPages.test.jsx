@@ -24,6 +24,38 @@ vi.mock('../features/developer-notes/services/note-sources.js', () => ({
         importantNotes: 'Compare with [ApplyView](symbol:xrpl::ApplyView).',
         examples: [{ title: 'Construct a transaction', code: 'STTx const tx{...};' }],
       },
+      '/developer-notes/xrpl/OpenView.json': {
+        schemaVersion: 2,
+        symbol: 'xrpl::OpenView',
+        importantNotes: 'Only important notes are published for OpenView.',
+      },
+      '/developer-notes/xrpl/ReadView.json': {
+        schemaVersion: 2,
+        symbol: 'xrpl::ReadView',
+        examples: [{ title: 'Only an example', code: 'view.read(keylet);' }],
+      },
+      '/developer-notes/xrpl/ApplyContext-constructors.json': {
+        schemaVersion: 2,
+        symbol: 'xrpl::ApplyContext::ApplyContext',
+        examples: [
+          {
+            signature: 'xrpl::ApplyContext::ApplyContext(ApplyContext const&)',
+            title: 'Copying is deleted',
+            code: 'ApplyContext copy{context};',
+          },
+        ],
+      },
+      '/developer-notes/xrpl/TERcodes.json': {
+        schemaVersion: 2,
+        symbol: 'xrpl::TERcodes',
+        draft: true,
+        purpose: 'An unreviewed draft.',
+      },
+      '/developer-notes/xrpl/TER.json': {
+        schemaVersion: 2,
+        symbol: 'xrpl::TER',
+        examples: [{ title: 'Unreviewed example', draft: true, code: 'TER const result{tesSUCCESS};' }],
+      },
       '/developer-notes/xrpl/view.json': {
         schemaVersion: 2,
         symbol: 'xrpl::ApplyContext::view',
@@ -77,6 +109,8 @@ describe('developer notes on reference pages', () => {
     await settle();
     expect(sectionHeadings()).not.toContain('Developer notes');
     expect(sectionHeadings()).toContain('Description');
+    expect(screen.getByRole('button', { name: 'Add Developer Notes' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Improve Developer Notes' })).not.toBeInTheDocument();
     sources.fail = false;
   });
 
@@ -162,6 +196,68 @@ describe('developer notes on reference pages', () => {
       expect(screen.queryByRole('button', { name: 'Code examples' })).not.toBeInTheDocument();
       expect(screen.queryByText('Const view example')).not.toBeInTheDocument();
       view.unmount();
+    }
+  });
+});
+
+describe('contribution button label', () => {
+  async function labelOn(path) {
+    const view = renderApp({ client: client(), path });
+    await screen.findByRole('heading', { level: 1 });
+    const button = await screen.findByRole('button', { name: /^(Add|Improve) Developer Notes$/ });
+    const label = button.textContent;
+    view.unmount();
+    return label;
+  }
+
+  it('invites improvements on symbols with published notes', async () => {
+    expect(await labelOn('/symbols/xrpl/STTx')).toBe('Improve Developer Notes');
+  });
+
+  it('invites additions on symbols without notes', async () => {
+    expect(await labelOn('/symbols/xrpl/ApplyView')).toBe('Add Developer Notes');
+  });
+
+  it('counts a single populated category', async () => {
+    expect(await labelOn('/symbols/xrpl/OpenView')).toBe('Improve Developer Notes');
+    expect(await labelOn('/symbols/xrpl/ReadView')).toBe('Improve Developer Notes');
+  });
+
+  it('shares family notes across the overload list and every overload', async () => {
+    expect(await labelOn('/symbols/xrpl/ApplyContext/view')).toBe('Improve Developer Notes');
+    expect(await labelOn('/symbols/xrpl/ApplyContext/view/1cabf7eb')).toBe('Improve Developer Notes');
+    expect(await labelOn('/symbols/xrpl/ApplyContext/view/8ca9df3f')).toBe('Improve Developer Notes');
+  });
+
+  it('counts code examples only on the overload they belong to', async () => {
+    expect(await labelOn('/symbols/xrpl/ApplyContext/ApplyContext/52adf3a4')).toBe('Improve Developer Notes');
+    expect(await labelOn('/symbols/xrpl/ApplyContext/ApplyContext/b3dd97f6')).toBe('Add Developer Notes');
+    expect(await labelOn('/symbols/xrpl/ApplyContext/ApplyContext')).toBe('Add Developer Notes');
+  });
+
+  it('does not count drafts as published', async () => {
+    expect(await labelOn('/symbols/xrpl/TERcodes')).toBe('Add Developer Notes');
+    expect(await labelOn('/symbols/xrpl/TER')).toBe('Add Developer Notes');
+  });
+
+  it('opens the contribution form from either label', async () => {
+    const user = userEvent.setup();
+    const showModal = HTMLDialogElement.prototype.showModal;
+    HTMLDialogElement.prototype.showModal = function open() {
+      this.setAttribute('open', '');
+    };
+    try {
+      for (const [path, label] of [
+        ['/symbols/xrpl/STTx', 'Improve Developer Notes'],
+        ['/symbols/xrpl/ApplyView', 'Add Developer Notes'],
+      ]) {
+        const view = renderApp({ client: client(), path });
+        await user.click(await screen.findByRole('button', { name: label }));
+        expect(await screen.findByRole('dialog', { name: 'Contribute Developer Notes' })).toBeInTheDocument();
+        view.unmount();
+      }
+    } finally {
+      HTMLDialogElement.prototype.showModal = showModal;
     }
   });
 });

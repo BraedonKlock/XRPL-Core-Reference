@@ -10,7 +10,7 @@ import { renderApp } from '../../tests/helpers/render-app.jsx';
 import { createDatasetClient } from '../services/documentation/dataset-client.js';
 
 const REPOSITORY_ISSUES = 'https://github.com/BraedonKlock/XRPL-Core-Reference/issues/new';
-const BUTTON_NAME = 'Suggest an Improvement';
+const BUTTON_NAME = 'Add Developer Notes';
 const DIALOG_NAME = 'Contribute Developer Notes';
 const VIEW_CONST = 'xrpl::ApplyContext::view()const';
 const VIEW = 'xrpl::ApplyContext::view()';
@@ -49,9 +49,12 @@ function client() {
   });
 }
 
-async function openPage(path) {
+async function openPage(path, { waitForButton = true } = {}) {
   const view = renderApp({ client: client(), path });
   await screen.findByRole('heading', { level: 1 });
+  if (waitForButton) {
+    await screen.findByRole('button', { name: BUTTON_NAME });
+  }
   return view;
 }
 
@@ -92,8 +95,9 @@ describe('contribution button', () => {
   });
 
   it('does not appear on namespace pages', async () => {
-    await openPage('/symbols/xrpl');
-    expect(screen.queryByRole('button', { name: BUTTON_NAME })).not.toBeInTheDocument();
+    await openPage('/symbols/xrpl', { waitForButton: false });
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(screen.queryByRole('button', { name: /Developer Notes$/ })).not.toBeInTheDocument();
   });
 });
 
