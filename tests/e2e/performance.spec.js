@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { expect, test } from './support/test.js';
-import { openPage } from './support/site.js';
+import { expandSection, openPage } from './support/site.js';
 
 const MAX_LONG_TASK_MILLISECONDS = 400;
 const MAX_SEARCH_RESPONSE_MILLISECONDS = 500;
@@ -58,6 +58,7 @@ test('search suggestions appear promptly for a broad query', async ({ page }) =>
 
 test('navigating between classes does not block the main thread', async ({ page }) => {
   await openPage(page, '/symbols/xrpl/ApplyContext');
+  await expandSection(page, 'Methods');
   await page.evaluate(() => {
     window.longTaskDurations = [];
   });

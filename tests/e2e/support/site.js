@@ -18,3 +18,14 @@ export async function currentCommitSha(request, dataPath = '/data/current.json')
   const pointer = await (await request.get(dataPath)).json();
   return pointer.commitSha;
 }
+
+export function sectionToggle(page, title) {
+  const escaped = title.replace(/[()]/g, '\\$&');
+  return page.getByRole('button', { name: new RegExp(`^${escaped} \\d+ `) });
+}
+
+export async function expandSection(page, title) {
+  const toggle = sectionToggle(page, title);
+  await toggle.click();
+  await toggle.and(page.locator('[aria-expanded="true"]')).waitFor();
+}

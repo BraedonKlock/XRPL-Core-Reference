@@ -6,7 +6,7 @@ const NOTES_PREVIEW_PORT = 4175;
 const PAGES_BASE_PATH = '/XRPL-Core-Reference/';
 const ENABLED_BROWSERS = new Set((process.env.XCR_E2E_BROWSERS ?? 'chromium,firefox,webkit').split(','));
 const SITE_TESTS =
-  /(navigation|accessibility|responsive|errors|performance|production-server|developer-notes)\.spec\.js$/;
+  /(navigation|accessibility|responsive|errors|performance|production-server|developer-notes|member-sections)\.spec\.js$/;
 
 const SITE_PROJECTS = [
   { name: 'desktop-chromium', browser: 'chromium', use: devices['Desktop Chrome'] },

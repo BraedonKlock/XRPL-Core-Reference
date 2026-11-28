@@ -1,6 +1,6 @@
 import { AxeBuilder } from '@axe-core/playwright';
 import { expect, test } from './support/test.js';
-import { isCompactLayout, openPage, THEMES, useTheme } from './support/site.js';
+import { expandSection, isCompactLayout, openPage, THEMES, useTheme } from './support/site.js';
 
 const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'];
 const AUDITED_PAGES = Object.freeze([
@@ -109,6 +109,7 @@ test.describe('@a11y keyboard access', () => {
 
   test('member tables expose headers and names to assistive technology', async ({ page }) => {
     await openPage(page, '/symbols/xrpl/ApplyContext');
+    await expandSection(page, 'Methods');
     const methods = page.getByRole('table', { name: 'Methods' });
     await expect(methods.getByRole('columnheader', { name: 'Name' })).toBeAttached();
     await expect(methods.getByRole('columnheader', { name: 'Description' })).toBeAttached();

@@ -1,5 +1,5 @@
 import { expect, test } from './support/test.js';
-import { isCompactLayout, openPage, useTheme } from './support/site.js';
+import { expandSection, isCompactLayout, openPage, useTheme } from './support/site.js';
 
 const LONG_CLASS_PATH =
   '/symbols/xrpl/detail/IsContiguousContainer%3CContainer%2Cstd%3A%3Avoid_t%3Cdecltype%28std%3A%3Adeclval%3CContainer_const%3E%28%29.size%28%29%29%2Cdecltype%28std%3A%3Adeclval%3CContainer_const%3E%28%29.data%28%29%29%2Ctypename_Container%3A%3Avalue_type%3E%3E';
@@ -44,6 +44,7 @@ for (const path of LAYOUT_PAGES) {
 
 test('member tables use columns on wide screens and stacked rows on phones', async ({ page }) => {
   await openPage(page, '/symbols/xrpl/ApplyContext');
+  await expandSection(page, 'Methods');
   const cellDisplay = await page
     .getByRole('table', { name: 'Methods' })
     .locator('tbody td')

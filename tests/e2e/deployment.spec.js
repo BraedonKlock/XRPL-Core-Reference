@@ -1,3 +1,4 @@
+import { expandSection } from './support/site.js';
 import { expect, test } from './support/test.js';
 
 async function collectFailures(page) {
@@ -16,6 +17,7 @@ test('direct navigation to a class URL works without server rewrites', async ({ 
   const response = await page.goto('symbols/xrpl/ApplyContext');
   expect(response.status()).toBe(404);
   await expect(page.getByRole('heading', { level: 1, name: 'ApplyContext' })).toBeVisible();
+  await expandSection(page, 'Methods');
   await expect(page.getByRole('table', { name: 'Methods' })).toBeVisible();
   expect(failures).toEqual([]);
 });

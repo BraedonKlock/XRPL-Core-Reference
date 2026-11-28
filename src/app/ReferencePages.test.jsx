@@ -27,10 +27,23 @@ function table(name) {
   return screen.getByRole('table', { name });
 }
 
+function sectionToggle(title) {
+  return screen.getByRole('button', { name: new RegExp(`^${title.replace(/[()]/g, '\\$&')} \\d+ `) });
+}
+
+async function expandSection(user, title) {
+  await screen.findByRole('heading', { level: 1 });
+  await user.click(sectionToggle(title));
+}
+
 describe('class reference pages', () => {
   it('lists members in compact tables grouped by role', async () => {
+    const user = userEvent.setup();
     renderApp({ client: client(), path: '/symbols/xrpl/ApplyContext' });
-    const methods = await screen.findByRole('table', { name: 'Methods' });
+    for (const title of ['Methods', 'Constructors and destructor', 'Fields']) {
+      await expandSection(user, title);
+    }
+    const methods = screen.getByRole('table', { name: 'Methods' });
     expect(within(methods).getByRole('link', { name: 'view() const' })).toHaveAttribute(
       'href',
       expect.stringMatching(/^\/symbols\/xrpl\/ApplyContext\/view\/[0-9a-f]{8}$/),
@@ -46,7 +59,9 @@ describe('class reference pages', () => {
       'href',
       '/symbols/xrpl/STTx',
     );
-    expect(screen.getByText('Show 5 private members')).toBeInTheDocument();
+    const privateMembers = sectionToggle('Private members');
+    expect(privateMembers).toHaveAccessibleName('Private members 5 members');
+    expect(privateMembers).toHaveAttribute('aria-expanded', 'false');
     expect(screen.getByRole('navigation', { name: 'On this page' })).toBeInTheDocument();
   });
 
@@ -83,8 +98,9 @@ describe('method reference pages', () => {
   it('documents parameters, defaults, the return type and source locations', async () => {
     const user = userEvent.setup();
     renderApp({ client: client(), path: '/symbols/xrpl/ApplyContext' });
+    await expandSection(user, 'Constructors and destructor');
     await user.click(
-      await screen.findByRole('link', { name: /^ApplyContext\(ServiceRegistry&, OpenView&, std::optional/ }),
+      screen.getByRole('link', { name: /^ApplyContext\(ServiceRegistry&, OpenView&, std::optional/ }),
     );
     const parameters = await screen.findByRole('table', { name: 'Parameters' });
     const parentBatch = within(parameters).getByText('parentBatchId').closest('tr');
@@ -103,7 +119,8 @@ describe('method reference pages', () => {
   it('navigates through a clickable return type', async () => {
     const user = userEvent.setup();
     const { router } = renderApp({ client: client(), path: '/symbols/xrpl/ApplyContext' });
-    await user.click(await screen.findByRole('link', { name: 'view() const' }));
+    await expandSection(user, 'Methods');
+    await user.click(screen.getByRole('link', { name: 'view() const' }));
     const returnSection = await screen.findByRole('region', { name: 'Return value' });
     await user.click(within(returnSection).getByRole('link', { name: 'ApplyView' }));
     expect(await screen.findByRole('heading', { level: 1, name: 'ApplyView' })).toBeInTheDocument();

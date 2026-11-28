@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation } from 'react-router';
 import { EmptyState } from '../../../components/feedback/EmptyState.jsx';
 import { ErrorState } from '../../../components/feedback/ErrorState.jsx';
@@ -14,19 +14,67 @@ import { useDeveloperNotes } from '../../developer-notes/hooks/useDeveloperNotes
 import { kindLabelOf } from '../../../utils/symbol-kinds.js';
 import { useSymbolRecords } from '../hooks/useSymbolRecords.js';
 import { breadcrumbItemsFor } from '../utils/breadcrumbs.js';
+import { fragmentTargetOf } from '../utils/member-anchors.js';
 import { overloadSetSections, sectionsForRecord } from './symbol-sections.jsx';
 import { SymbolHeader } from './SymbolHeader.jsx';
 import styles from './SymbolPage.module.css';
 
 const MINIMUM_SECTIONS_FOR_CONTENTS = 4;
 
-function useScrollToHash(isReady, sectionCount) {
+function scrollToElement(elementId) {
+  document.getElementById(elementId)?.scrollIntoView?.();
+}
+
+function owningSectionOf(sections, target) {
+  if (!target) {
+    return null;
+  }
+  return (
+    sections.find(
+      (pageSection) =>
+        pageSection.controlled && (pageSection.id === target || pageSection.anchors?.has(target)),
+    ) ?? null
+  );
+}
+
+function useFragmentNavigation(sections) {
   const { hash } = useLocation();
-  useEffect(() => {
-    if (isReady && hash) {
-      document.getElementById(decodeURIComponent(hash.slice(1)))?.scrollIntoView?.();
+  const target = fragmentTargetOf(hash);
+  const [openSectionIds, setOpenSectionIds] = useState(() => new Set());
+  const [handledTarget, setHandledTarget] = useState(null);
+  const lastScrollKey = useRef(null);
+  const owner = owningSectionOf(sections, target);
+
+  if (target !== handledTarget) {
+    setHandledTarget(target);
+    if (owner && !openSectionIds.has(owner.id)) {
+      setOpenSectionIds((current) => new Set(current).add(owner.id));
     }
-  }, [isReady, hash, sectionCount]);
+  }
+
+  const isTargetVisible = !owner || openSectionIds.has(owner.id);
+  const scrollKey = target && isTargetVisible ? `${target}|${sections.length}` : null;
+
+  useEffect(() => {
+    if (scrollKey && scrollKey !== lastScrollKey.current) {
+      lastScrollKey.current = scrollKey;
+      scrollToElement(target);
+    }
+  }, [scrollKey, target]);
+
+  const setSectionOpen = (sectionId, isOpen) => {
+    setOpenSectionIds((current) => {
+      const next = new Set(current);
+      if (isOpen) {
+        next.add(sectionId);
+      } else {
+        next.delete(sectionId);
+      }
+      return next;
+    });
+  };
+
+  return { openSectionIds, setSectionOpen };
 }
 
 function useDeveloperNoteSections(symbol) {
@@ -60,7 +108,7 @@ function SymbolArticle({ symbol }) {
     : overloadSetSections(symbol.overloads);
   const sections = [...generatedSections, ...noteSections];
   const showsContents = sections.length >= MINIMUM_SECTIONS_FOR_CONTENTS;
-  useScrollToHash(true, sections.length);
+  const { openSectionIds, setSectionOpen } = useFragmentNavigation(sections);
 
   return (
     <div className={`${styles.layout} ${showsContents ? styles.withContents : ''}`}>
@@ -75,6 +123,14 @@ function SymbolArticle({ symbol }) {
               id={pageSection.id}
               title={pageSection.title}
               description={pageSection.description}
+              count={pageSection.controlled ? pageSection.count : null}
+              countLabel={pageSection.countLabel}
+              {...(pageSection.controlled
+                ? {
+                    open: openSectionIds.has(pageSection.id),
+                    onOpenChange: (isOpen) => setSectionOpen(pageSection.id, isOpen),
+                  }
+                : {})}
             >
               {pageSection.content}
             </CollapsibleSection>

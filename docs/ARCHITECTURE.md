@@ -191,6 +191,14 @@ The header search box follows the WAI-ARIA combobox pattern: `/` focuses it, arr
 | Enum                 | Description, declaration, enumerators with addressable rows (`#name`)                                                                                                                                                                                                                                                                             |
 | Namespace            | Description, nested namespaces and classes, functions, variables, type aliases, enums                                                                                                                                                                                                                                                             |
 
+- **Member sections on class pages start collapsed.**
+  - Description, Declaration, Template parameters and Inheritance stay open.
+  - Each member group (Constructors and destructor, Methods, Static methods, Operators, Fields, Type aliases, Enums, Friend functions, Protected members, Private members), Nested types, Friend classes and Deduction guides is a `CollapsibleSection` showing its count. `SymbolPage` holds which of them are open.
+  - Inherited members keeps its per-base disclosure.
+- **Member fragments.** Every member row has an id derived from the member's published path relative to its class: `#member-<name>` for non-functions and `#member-<name>/<overload hash>` for overloads, with path segments decoded. Ids therefore don't depend on table position or on other members.
+  - A fragment naming a member, or an existing section id such as `#methods`, opens the containing section and then scrolls to the target.
+  - `hidden="until-found"` was evaluated so browser Find could open collapsed sections. Chromium and Firefox support it, but React 19.3 renders it as plain `hidden` and has no `onBeforeMatch`, so it isn't used; the per-section filters cover finding members.
+- **Member filters.** Each member group has its own filter (`FilterableMemberTable`) over the members already on the page. It matches case-insensitively and ignores whitespace, against the name, the displayed signature, the return or field type, the signature key and the qualifier tags. No separate index is built, and global search is unchanged.
 - **Types are clickable everywhere they have a published target:** declarations, parameter and return types, field and alias types, default values and base classes. Anything without a target is plain text.
 - **The inheritance tree** is built from `relationships.json`, which is loaded once and cached. Inherited members load the base class's shard only when that base is expanded.
 - **The search engine** is built from the search index on the first query, so pages that never search do not pay for it.

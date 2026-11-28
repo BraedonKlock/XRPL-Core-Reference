@@ -1,3 +1,4 @@
+import { expandSection } from './support/site.js';
 import { expect, test } from './support/test.js';
 
 async function currentCommitSha(request) {
@@ -128,6 +129,7 @@ test('search from the header, then follow a return type to its class', async ({ 
   await page.keyboard.press('Enter');
   await expect(page.getByRole('heading', { level: 1, name: 'ApplyContext' })).toBeVisible();
 
+  await expandSection(page, 'Methods');
   await page.getByRole('table', { name: 'Methods' }).getByRole('link', { name: 'view() const' }).click();
   await expect(page.getByText('[[nodiscard]]')).toBeVisible();
   await page.getByRole('region', { name: 'Return value' }).getByRole('link', { name: 'ApplyView' }).click();
@@ -151,6 +153,7 @@ test('class pages connect related classes through inheritance', async ({ page })
 test('member pages link to the exact pinned source line', async ({ page, request }) => {
   const commitSha = await currentCommitSha(request);
   await page.goto('/symbols/xrpl/STTx');
+  await expandSection(page, 'Methods');
   await page
     .getByRole('table', { name: 'Methods' })
     .getByRole('link', { name: 'getTxnType() const' })

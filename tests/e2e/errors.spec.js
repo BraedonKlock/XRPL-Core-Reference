@@ -1,5 +1,5 @@
 import { expect, test } from './support/test.js';
-import { openPage } from './support/site.js';
+import { expandSection, openPage } from './support/site.js';
 
 test('a missing dataset pointer explains how to recover', async ({ page }) => {
   await page.route('**/data/current.json', (route) => route.fulfill({ status: 404, body: 'Not found' }));
@@ -43,6 +43,7 @@ test('a failed inheritance file only affects the inheritance section', async ({ 
   await expect(page.getByRole('region', { name: 'Inherited members' }).getByRole('alert')).toContainText(
     'Inheritance could not be loaded',
   );
+  await expandSection(page, 'Methods');
   await expect(page.getByRole('table', { name: 'Methods', exact: true })).toBeVisible();
 });
 

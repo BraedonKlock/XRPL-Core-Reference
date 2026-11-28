@@ -6,15 +6,15 @@ import { DocumentationInline } from './DocumentationInline.jsx';
 import styles from './ReferenceTable.module.css';
 import { TypeExpression } from './TypeExpression.jsx';
 
-function typeOf(record) {
+export function typeOf(record) {
   if (record.kind === 'function') {
     return record.returnType;
   }
   return record.kind === 'variable' || record.kind === 'typeAlias' ? record.type : null;
 }
 
-export function MemberTable({ members, label, showsKind = false }) {
-  const showsType = members.some((record) => typeOf(record));
+export function MemberTable({ members, label, showsKind = false, rowIdOf = null, showsTypeColumn = null }) {
+  const showsType = showsTypeColumn ?? members.some((record) => typeOf(record));
   return (
     <div className={styles.wrapper}>
       <table className={styles.table} aria-label={label}>
@@ -31,7 +31,11 @@ export function MemberTable({ members, label, showsKind = false }) {
           {members.map((record) => {
             const tags = [...(showsKind ? [kindLabelOf(record)] : []), ...memberTagsOf(record)];
             return (
-              <tr key={record.path}>
+              <tr
+                key={record.path}
+                id={rowIdOf ? rowIdOf(record) : undefined}
+                className={rowIdOf ? styles.anchor : undefined}
+              >
                 <td>
                   <Link to={symbolUrl(record.path)} className={styles.signature}>
                     {memberSignatureText(record)}

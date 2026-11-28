@@ -3,9 +3,11 @@ import { SymbolList } from '../../../components/navigation/SymbolList.jsx';
 import { symbolUrl } from '../../../config/routes.js';
 import { sourceFileUrl } from '../../../services/documentation/source-links.js';
 import { withoutLeadingAssignment } from '../utils/expression-utils.js';
+import { memberAnchorId } from '../utils/member-anchors.js';
 import { groupClassMembers, groupNamespaceMembers } from '../utils/member-groups.js';
 import { Declaration } from './Declaration.jsx';
 import { DocumentationInline } from './DocumentationInline.jsx';
+import { FilterableMemberTable } from './FilterableMemberTable.jsx';
 import { EnumeratorTable } from './EnumeratorTable.jsx';
 import { InheritanceSection } from './InheritanceSection.jsx';
 import { InheritedMembersSection } from './InheritedMembersSection.jsx';
@@ -24,6 +26,20 @@ const COMPOUND_GROUPS = Object.freeze([
 
 function section(id, title, content, count = null) {
   return { id, title, content, count };
+}
+
+function countLabelOf(count, singular, plural) {
+  return `${count} ${count === 1 ? singular : plural}`;
+}
+
+function collapsedSection(pageSection, { singular, plural, anchors = null }) {
+  return {
+    ...pageSection,
+    collapsible: true,
+    controlled: true,
+    countLabel: countLabelOf(pageSection.count, singular, plural),
+    anchors,
+  };
 }
 
 function descriptionSection(record) {
@@ -83,6 +99,7 @@ function classSections(record, { directory, symbolsByPath }) {
   const hasInheritance = record.baseClasses.length > 0 || record.derivedClasses.length > 0;
   const hasResolvedBases = record.baseClasses.some((base) => base.target);
   const nestedEntries = record.nested.map((path) => directory.get(path)).filter(Boolean);
+  const rowIdOf = (member) => memberAnchorId(member.path, record.path);
   return [
     descriptionSection(record),
     declarationSection(record),
@@ -91,54 +108,69 @@ function classSections(record, { directory, symbolsByPath }) {
       ? [section('inheritance', 'Inheritance', <InheritanceSection record={record} />)]
       : []),
     ...groupClassMembers(members).map((group) =>
-      section(
-        group.id,
-        group.title,
-        group.collapsed ? (
-          <details>
-            <summary>Show {group.members.length} private members</summary>
-            <MemberTable members={group.members} label={group.title} showsKind={group.showsKind} />
-          </details>
-        ) : (
-          <MemberTable members={group.members} label={group.title} showsKind={group.showsKind} />
+      collapsedSection(
+        section(
+          group.id,
+          group.title,
+          <FilterableMemberTable
+            members={group.members}
+            label={group.title}
+            showsKind={group.showsKind}
+            rowIdOf={rowIdOf}
+          />,
+          group.members.length,
         ),
-        group.members.length,
+        {
+          singular: 'member',
+          plural: 'members',
+          anchors: new Set(group.members.map(rowIdOf)),
+        },
       ),
     ),
-    ...nestedCompoundSections(nestedEntries, 'Nested types'),
+    ...nestedCompoundSections(nestedEntries, 'Nested types').map((nested) =>
+      collapsedSection(nested, { singular: 'type', plural: 'types' }),
+    ),
     ...(record.friends.length > 0
       ? [
-          section(
-            'friend-classes',
-            'Friend classes',
-            <ul className={styles.list}>
-              {record.friends.map((friend) => (
-                <li key={friend.name}>
-                  {friend.target ? (
-                    <Link to={symbolUrl(friend.target.path)}>{friend.name}</Link>
-                  ) : (
-                    friend.name
-                  )}
-                </li>
-              ))}
-            </ul>,
+          collapsedSection(
+            section(
+              'friend-classes',
+              'Friend classes',
+              <ul className={styles.list}>
+                {record.friends.map((friend) => (
+                  <li key={friend.name}>
+                    {friend.target ? (
+                      <Link to={symbolUrl(friend.target.path)}>{friend.name}</Link>
+                    ) : (
+                      friend.name
+                    )}
+                  </li>
+                ))}
+              </ul>,
+              record.friends.length,
+            ),
+            { singular: 'class', plural: 'classes' },
           ),
         ]
       : []),
     ...(record.deductionGuides.length > 0
       ? [
-          section(
-            'deduction-guides',
-            'Deduction guides',
-            <div className={styles.stack}>
-              {record.deductionGuides.map((guide, position) => (
-                <Declaration
-                  key={position}
-                  expression={guide.declaration}
-                  name={`${record.name} deduction guide`}
-                />
-              ))}
-            </div>,
+          collapsedSection(
+            section(
+              'deduction-guides',
+              'Deduction guides',
+              <div className={styles.stack}>
+                {record.deductionGuides.map((guide, position) => (
+                  <Declaration
+                    key={position}
+                    expression={guide.declaration}
+                    name={`${record.name} deduction guide`}
+                  />
+                ))}
+              </div>,
+              record.deductionGuides.length,
+            ),
+            { singular: 'guide', plural: 'guides' },
           ),
         ]
       : []),
