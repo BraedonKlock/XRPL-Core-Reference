@@ -1,0 +1,5 @@
+{
+  "schemaVersion": 2,
+  "symbol": "xrpl::ServiceRegistry",
+  "purpose": "`ServiceRegistry` is an abstract interface that defines accessors for the core services and shared resources of xrpld, allowing components to access those services without depending directly on their concrete implementations."
+}
