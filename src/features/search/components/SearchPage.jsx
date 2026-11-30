@@ -53,6 +53,7 @@ export function SearchPage() {
   return (
     <div className={styles.page}>
       <title>{query ? `Search: ${query} – ${SITE_NAME}` : `Search – ${SITE_NAME}`}</title>
+      <meta name="robots" content="noindex" />
       <h1 className={styles.title}>Search</h1>
       <form
         className={styles.form}

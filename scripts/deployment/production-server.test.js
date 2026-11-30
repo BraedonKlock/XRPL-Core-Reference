@@ -6,13 +6,45 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { gunzipSync } from 'node:zlib';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { classifyRequestPath, createProductionServer, loadSite, SiteLoadError } from './production-server.js';
+import {
+  classifyRequestPath,
+  classifyRoute,
+  createProductionServer,
+  loadSite,
+  SiteLoadError,
+} from './production-server.js';
 
 const COMMIT_SHA = 'c2534ff9c84422e00711da31629a76f3f59feb98';
 const THEME_SCRIPT = "document.documentElement.dataset.theme = 'light';";
 const INDEX_HTML = `<!doctype html><html><head><script>${THEME_SCRIPT}</script></head><body><div id="root"></div></body></html>`;
 const SCRIPT_BODY = `console.log(${JSON.stringify('x'.repeat(4000))});`;
 const OUTSIDE_SECRET = 'outside-the-site-root';
+const SYMBOL_PATHS = Object.freeze({
+  xrpl: 'namespace',
+  'xrpl/ApplyContext': 'class',
+  'xrpl/detail/ApplyViewBase/open': 'function',
+  'std/hash%3Cxrpl%3A%3AAccountID%3E': 'struct',
+  'xrpl/detail/IsContiguousContainer%3CContainer%2Cstd%3A%3Avoid_t%3Cdecltype%28std%3A%3Adeclval%3CContainer_const%3E%28%29.size%28%29%29%3E%3E':
+    'struct',
+  'beast/IsUniquelyRepresented%3Cstd%3A%3Atuple%3CT...%3E%3E': 'struct',
+});
+const SEARCH_INDEX = JSON.stringify({
+  columns: ['path', 'kind'],
+  rows: Object.entries(SYMBOL_PATHS),
+});
+const SITEMAP_URLS = Object.keys(SYMBOL_PATHS).map(
+  (path) => `<url><loc>https://xrpld.dev/symbols/${path}</loc></url>`,
+);
+const SITEMAP_XML = [
+  '<?xml version="1.0" encoding="UTF-8"?>',
+  '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+  '<url><loc>https://xrpld.dev/</loc></url>',
+  ...SITEMAP_URLS,
+  ...SITEMAP_URLS.map((url) => url.replace('</loc>', '/</loc>')),
+  '</urlset>',
+  '',
+].join('\n');
+const ROBOTS_TXT = 'User-agent: *\nAllow: /\n\nSitemap: https://xrpld.dev/sitemap.xml\n';
 
 function writeFiles(root, files) {
   for (const [path, content] of Object.entries(files)) {
@@ -40,8 +72,14 @@ function createSiteDirectory() {
       commitSha: COMMIT_SHA,
       manifest: `${COMMIT_SHA}/manifest.json`,
     }),
-    [`data/${COMMIT_SHA}/manifest.json`]: JSON.stringify({ commitSha: COMMIT_SHA }),
+    [`data/${COMMIT_SHA}/manifest.json`]: JSON.stringify({
+      commitSha: COMMIT_SHA,
+      files: { searchIndex: { path: 'search-index.json' } },
+    }),
+    [`data/${COMMIT_SHA}/search-index.json`]: SEARCH_INDEX,
     [`data/${COMMIT_SHA}/symbols/a1b2.json`]: JSON.stringify({ symbols: [] }),
+    'sitemap.xml': SITEMAP_XML,
+    'robots.txt': ROBOTS_TXT,
   });
   symlinkSync(join(parent, 'secret.txt'), join(root, 'linked-secret.txt'));
   return { parent, root };
@@ -103,19 +141,103 @@ describe('production server', () => {
     });
 
     it.each([
+      '/symbols/xrpl',
       '/symbols/xrpl/ApplyContext',
+      '/symbols/xrpl/ApplyContext/',
+      '/symbols/xrpl/ApplyContext?tab=members',
+      '/symbols/xrpl/detail/ApplyViewBase/open',
       '/symbols/xrpl/detail/ApplyViewBase/open/3d5a0786',
       '/symbols/std/hash%3Cxrpl%3A%3AAccountID%3E',
       '/symbols/xrpl/detail/IsContiguousContainer%3CContainer%2Cstd%3A%3Avoid_t%3Cdecltype%28std%3A%3Adeclval%3CContainer_const%3E%28%29.size%28%29%29%3E%3E',
       '/symbols/beast/IsUniquelyRepresented%3Cstd%3A%3Atuple%3CT...%3E%3E',
-      '/search?q=ApplyContext&kind=class',
-      '/no-such-page',
-    ])('falls back to the application shell for %s', async (path) => {
+    ])('serves the application shell for the documented symbol page %s', async (path) => {
       const response = await get(path);
       expect(response.status).toBe(200);
       expect(response.headers['content-type']).toBe('text/html; charset=utf-8');
       expect(response.headers['cache-control']).toBe('no-cache');
+      expect(response.headers['x-robots-tag']).toBeUndefined();
       expect(response.body.toString()).toBe(INDEX_HTML);
+    });
+
+    it.each(['/search', '/search?q=ApplyContext&kind=class', '/search/', '/Search?q=x'])(
+      'serves search results at %s but asks search engines not to index them',
+      async (path) => {
+        const response = await get(path);
+        expect(response.status).toBe(200);
+        expect(response.headers['x-robots-tag']).toBe('noindex');
+        expect(response.body.toString()).toBe(INDEX_HTML);
+      },
+    );
+
+    it.each([
+      '/no-such-page',
+      '/symbols',
+      '/symbols/',
+      '/symbols/xrpl/NoSuchSymbol',
+      '/symbols/xrpl/ApplyContext/3d5a0786',
+      '/symbols/xrpl/detail/ApplyViewBase/open/not-a-hash',
+      '/symbols/xrpl/detail/ApplyViewBase/open/3D5A0786',
+      '/symbols/std/hash%3cxrpl%3a%3aAccountID%3e',
+      '/symbols/std/hash<xrpl::AccountID>',
+      '/Symbols/xrpl/ApplyContext',
+      '/searching',
+    ])('answers the unknown page %s with 404 and the application shell', async (path) => {
+      const response = await get(path, { headers: { 'Accept-Encoding': 'gzip' } });
+      expect(response.status).toBe(404);
+      expect(response.headers['content-type']).toBe('text/html; charset=utf-8');
+      expect(response.headers['cache-control']).toBe('no-cache');
+      expect(response.body.toString()).toBe(INDEX_HTML);
+    });
+
+    it('never answers an unknown page with 304, even when its ETag matches', async () => {
+      const { headers } = await get('/');
+      const response = await get('/no-such-page', { headers: { 'If-None-Match': headers.etag } });
+      expect(response.status).toBe(404);
+      expect(response.body.toString()).toBe(INDEX_HTML);
+    });
+
+    it('sends the 404 status without a body for HEAD requests', async () => {
+      const response = await get('/no-such-page', { method: 'HEAD' });
+      expect(response.status).toBe(404);
+      expect(Number(response.headers['content-length'])).toBe(Buffer.byteLength(INDEX_HTML));
+      expect(response.body.length).toBe(0);
+    });
+  });
+
+  describe('search engine files', () => {
+    it('serves the sitemap as cacheable XML', async () => {
+      const response = await get('/sitemap.xml');
+      expect(response.status).toBe(200);
+      expect(response.headers['content-type']).toBe('application/xml; charset=utf-8');
+      expect(response.headers['cache-control']).toBe('public, max-age=3600');
+      expect(response.headers.etag).toMatch(/^"[0-9a-f]{32}"$/);
+      expect(response.headers['x-content-type-options']).toBe('nosniff');
+      expect(response.body.toString()).toBe(SITEMAP_XML);
+    });
+
+    it('compresses the sitemap with a matching Content-Length', async () => {
+      const response = await get('/sitemap.xml', { headers: { 'Accept-Encoding': 'gzip' } });
+      expect(response.headers['content-encoding']).toBe('gzip');
+      expect(response.headers.vary).toBe('Accept-Encoding');
+      expect(Number(response.headers['content-length'])).toBe(response.body.length);
+      expect(gunzipSync(response.body).toString()).toBe(SITEMAP_XML);
+    });
+
+    it('revalidates the sitemap with its ETag and answers HEAD without a body', async () => {
+      const { headers } = await get('/sitemap.xml');
+      expect((await get('/sitemap.xml', { headers: { 'If-None-Match': headers.etag } })).status).toBe(304);
+      const head = await get('/sitemap.xml', { method: 'HEAD' });
+      expect(head.status).toBe(200);
+      expect(Number(head.headers['content-length'])).toBe(Buffer.byteLength(SITEMAP_XML));
+      expect(head.body.length).toBe(0);
+    });
+
+    it('serves robots.txt as plain text', async () => {
+      const response = await get('/robots.txt');
+      expect(response.status).toBe(200);
+      expect(response.headers['content-type']).toBe('text/plain; charset=utf-8');
+      expect(response.headers['cache-control']).toBe('public, max-age=3600');
+      expect(response.body.toString()).toBe(ROBOTS_TXT);
     });
   });
 
@@ -171,7 +293,8 @@ describe('production server', () => {
       '/data/missing.json',
       `/data/${COMMIT_SHA}/symbols/missing.json`,
       '/favicon.ico',
-      '/robots.txt',
+      '/sitemap-index.xml',
+      '/humans.txt',
       '/symbols/xrpl/source.js.map',
       '/404.html',
       '/src/main.jsx',
@@ -322,6 +445,33 @@ describe('loadSite', () => {
     });
     expect(() => loadSite(root)).toThrow(/manifest\.json is missing/);
     rmSync(root, { recursive: true, force: true });
+  });
+
+  it('refuses a build whose search index is missing', () => {
+    const root = mkdtempSync(join(tmpdir(), 'xcr-no-search-index-'));
+    writeFiles(root, {
+      'index.html': INDEX_HTML,
+      'data/current.json': JSON.stringify({ commitSha: COMMIT_SHA, manifest: `${COMMIT_SHA}/manifest.json` }),
+      [`data/${COMMIT_SHA}/manifest.json`]: JSON.stringify({
+        commitSha: COMMIT_SHA,
+        files: { searchIndex: { path: 'search-index.json' } },
+      }),
+    });
+    expect(() => loadSite(root)).toThrow(/search-index\.json is missing/);
+    rmSync(root, { recursive: true, force: true });
+  });
+});
+
+describe('classifyRoute', () => {
+  const symbols = { resolve: (path) => (path === 'xrpl/STTx' ? { entry: {}, overloadPath: null } : null) };
+
+  it('separates indexable pages, unindexed search results and missing pages', () => {
+    expect(classifyRoute('/', symbols)).toBe('page');
+    expect(classifyRoute('/symbols/xrpl/STTx', symbols)).toBe('page');
+    expect(classifyRoute('/symbols/xrpl/STTx/', symbols)).toBe('page');
+    expect(classifyRoute('/search', symbols)).toBe('unindexed');
+    expect(classifyRoute('/symbols/xrpl/STObject', symbols)).toBe('missing');
+    expect(classifyRoute('/about', symbols)).toBe('missing');
   });
 });
 

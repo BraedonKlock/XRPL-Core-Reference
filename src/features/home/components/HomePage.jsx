@@ -1,12 +1,13 @@
 import { Link } from 'react-router';
 import { PageSection } from '../../../components/layout/PageSection.jsx';
-import { searchUrl, symbolUrl } from '../../../config/routes.js';
+import { canonicalUrl, HOME_ROUTE, searchUrl, symbolUrl } from '../../../config/routes.js';
 import {
   ARCHITECTURE_SYMBOLS,
   DEVELOPER_NOTES_GUIDE_URL,
   DEVELOPER_RESOURCES,
   ESSENTIAL_TYPES,
   FEATURED_NAMESPACES,
+  HOME_PAGE_TITLE,
   SITE_NAME,
   SITE_TAGLINE,
   START_SYMBOL,
@@ -33,7 +34,8 @@ export function HomePage() {
 
   return (
     <div className={styles.page}>
-      <title>{SITE_NAME}</title>
+      <title>{HOME_PAGE_TITLE}</title>
+      <link rel="canonical" href={canonicalUrl(HOME_ROUTE)} />
       <div className={styles.intro}>
         <h1 className={styles.title}>{SITE_NAME}</h1>
         <p className={styles.tagline}>{SITE_TAGLINE}</p>

@@ -1,6 +1,11 @@
 export const HOME_ROUTE = '/';
 export const SEARCH_ROUTE = '/search';
 export const SYMBOL_ROUTE_PREFIX = '/symbols/';
+export const SITE_ORIGIN = 'https://xrpld.dev';
+
+export function canonicalUrl(route) {
+  return `${SITE_ORIGIN}${route}`;
+}
 
 export function symbolUrl(symbolPath, fragment) {
   const url = `${SYMBOL_ROUTE_PREFIX}${symbolPath}`;

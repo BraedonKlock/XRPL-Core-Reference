@@ -7,16 +7,16 @@ import { CollapsibleSection } from '../../../components/layout/CollapsibleSectio
 import { PageSection } from '../../../components/layout/PageSection.jsx';
 import { Breadcrumbs } from '../../../components/navigation/Breadcrumbs.jsx';
 import { TableOfContents } from '../../../components/navigation/TableOfContents.jsx';
-import { symbolPathFromPathname, symbolUrl } from '../../../config/routes.js';
-import { SITE_NAME } from '../../../config/site.js';
+import { canonicalUrl, symbolPathFromPathname, symbolUrl } from '../../../config/routes.js';
 import { useDataset } from '../../../hooks/useDataset.js';
+import { useDocumentDescription } from '../../../hooks/useDocumentDescription.js';
 import { ContributeNotesButton } from '../../contributions/components/ContributeNotesButton.jsx';
 import { useDeveloperNotes } from '../../developer-notes/hooks/useDeveloperNotes.js';
-import { kindLabelOf } from '../../../utils/symbol-kinds.js';
 import { useSymbolRecords } from '../hooks/useSymbolRecords.js';
 import { breadcrumbItemsFor } from '../utils/breadcrumbs.js';
 import { fragmentTargetOf } from '../utils/member-anchors.js';
 import { memberSignatureText } from '../utils/member-signature.js';
+import { symbolPageMetadataOf } from '../utils/page-metadata.js';
 import { overloadSetSections, sectionsForRecord } from './symbol-sections.jsx';
 import { SymbolHeader } from './SymbolHeader.jsx';
 import styles from './SymbolPage.module.css';
@@ -127,7 +127,6 @@ function SymbolArticle({ symbol }) {
     () => new Map(symbol.shardSymbols.map((record) => [record.path, record])),
     [symbol.shardSymbols],
   );
-  const subject = symbol.record ?? symbol.entry;
   const contributionSubject = contributionSubjectOf(symbol);
   const generatedSections = symbol.record
     ? sectionsForRecord(symbol.record, {
@@ -140,11 +139,14 @@ function SymbolArticle({ symbol }) {
   const sections = [...generatedSections, ...noteSections];
   const showsContents = sections.length >= MINIMUM_SECTIONS_FOR_CONTENTS;
   const { openSectionIds, setSectionOpen } = useFragmentNavigation(sections);
+  const metadata = symbolPageMetadataOf(symbol, manifest.source);
+  useDocumentDescription(metadata.description);
 
   return (
     <div className={`${styles.layout} ${showsContents ? styles.withContents : ''}`}>
       <article className={styles.page}>
-        <title>{`${subject.qualifiedName} ${kindLabelOf(subject)} – ${SITE_NAME}`}</title>
+        <title>{metadata.title}</title>
+        <link rel="canonical" href={canonicalUrl(symbolUrl(metadata.canonicalPath))} />
         <Breadcrumbs items={breadcrumbItemsFor(symbol.record?.path ?? symbol.entry.path, directory)} />
         <SymbolHeader entry={symbol.entry} record={symbol.record} source={manifest.source} />
         {contributionSubject ? (
@@ -195,6 +197,7 @@ function SymbolContent({ symbolPath }) {
   if (symbol.status === 'not-found') {
     return (
       <EmptyState title="Symbol not found" headingLevel={1}>
+        <meta name="robots" content="noindex" />
         <p>
           <code>{symbolPath}</code> is not part of the dataset for this rippled commit.
         </p>

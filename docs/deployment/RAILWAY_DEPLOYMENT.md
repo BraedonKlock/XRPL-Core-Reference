@@ -177,10 +177,21 @@ Replace `<domain>` with your Railway domain.
    curl -s -o /dev/null -w '%{http_code}\n' https://<domain>/package.json
    ```
 
+9. **Search engine files:** `sitemap.xml` is served as XML and lists only `https://xrpld.dev` URLs, and unknown pages are 404s:
+
+   ```bash
+   curl -sI https://<domain>/sitemap.xml | grep -i content-type
+   curl -s https://<domain>/robots.txt
+   curl -s -o /dev/null -w '%{http_code}\n' https://<domain>/no-such-page
+   curl -sI 'https://<domain>/search?q=x' | grep -i x-robots-tag
+   ```
+
+   These print `application/xml; charset=utf-8`, the four-line `robots.txt`, `404` and `X-Robots-Tag: noindex`.
+
 ## Production server behaviour
 
 - **Files served:** only regular files under `dist/`, loaded into memory at startup. Hidden files, symbolic links and the GitHub Pages `404.html` are excluded. No filesystem path is ever built from a request.
-- **Routes:** application routes such as `/symbols/...` and `/search` receive `index.html`, and React Router renders the page or its not-found message.
+- **Routes:** `/`, `/search` and every symbol URL in the dataset receive `index.html` with status 200, and React Router renders the page. `/search` also gets `X-Robots-Tag: noindex`. Any other route, including an unknown symbol, receives the same `index.html` with status 404, so the visitor sees the not-found message and search engines see a real 404. The valid symbol paths come from the search index at startup.
 - **Missing files:** anything under `/assets/` or `/data/`, or with a file extension, that does not exist gets a plain-text `404`, never the HTML page.
 - **Rejected requests:** malformed encodings, `..` segments, backslashes and NUL bytes get `400`. Methods other than GET and HEAD get `405`.
 - **Security headers:**
@@ -191,7 +202,7 @@ Replace `<domain>` with your Railway domain.
 - **Caching:**
   - hashed `/assets/` files are cached for a year (`immutable`);
   - `index.html` and `data/current.json` are always revalidated;
-  - dataset files are cached for an hour;
+  - dataset files, `sitemap.xml` and `robots.txt` are cached for an hour;
   - every response has an `ETag`, and text is gzip-compressed.
 - **Logging:** one startup line (file count and rippled commit), a shutdown line, and the error message for any request that fails unexpectedly. Request headers are never logged, and error responses never include stack traces or paths.
 

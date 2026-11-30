@@ -20,6 +20,19 @@ export function ancestorPathsOf(symbolPath) {
   return ancestors;
 }
 
+export function resolveSymbolPath(symbolPath, entryOf) {
+  const direct = entryOf(symbolPath);
+  if (direct) {
+    return { entry: direct, overloadPath: null };
+  }
+  const lastSegment = symbolPath.slice(symbolPath.lastIndexOf('/') + 1);
+  const overloadSet = entryOf(parentPathOf(symbolPath) ?? '');
+  if (overloadSet?.kind === 'function' && OVERLOAD_SEGMENT.test(lastSegment)) {
+    return { entry: overloadSet, overloadPath: symbolPath };
+  }
+  return null;
+}
+
 export function createSymbolDirectory(searchIndex) {
   const entries = new Map();
   const entriesByQualifiedName = new Map();
@@ -40,25 +53,12 @@ export function createSymbolDirectory(searchIndex) {
   }
   const allEntries = [...entries.values()];
 
-  const resolve = (symbolPath) => {
-    const direct = entries.get(symbolPath);
-    if (direct) {
-      return { entry: direct, overloadPath: null };
-    }
-    const lastSegment = symbolPath.slice(symbolPath.lastIndexOf('/') + 1);
-    const overloadSet = entries.get(parentPathOf(symbolPath) ?? '');
-    if (overloadSet?.kind === 'function' && OVERLOAD_SEGMENT.test(lastSegment)) {
-      return { entry: overloadSet, overloadPath: symbolPath };
-    }
-    return null;
-  };
-
   return {
     size: entries.size,
     entries: () => allEntries,
     childrenOf: (symbolPath) => childrenByParent.get(symbolPath) ?? [],
     get: (symbolPath) => entries.get(symbolPath) ?? null,
     findByQualifiedName: (qualifiedName) => entriesByQualifiedName.get(qualifiedName) ?? null,
-    resolve,
+    resolve: (symbolPath) => resolveSymbolPath(symbolPath, (path) => entries.get(path)),
   };
 }

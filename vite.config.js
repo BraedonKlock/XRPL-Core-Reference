@@ -3,9 +3,11 @@ import { join, resolve } from 'node:path';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 import { excludeDraftNotes } from './scripts/build/exclude-draft-notes.js';
+import { seoFiles } from './scripts/build/seo-files.js';
 
 const OUTPUT_DIRECTORY = process.env.XCR_OUT_DIR ?? 'dist';
-const ANALYTICS_ENABLED = process.env.XCR_BASE_PATH === undefined;
+const SERVED_FROM_ROOT = process.env.XCR_BASE_PATH === undefined;
+const ANALYTICS_ENABLED = SERVED_FROM_ROOT;
 const ANALYTICS_SCRIPT =
   /\s*<script\b[^>]*\bsrc="https:\/\/static\.cloudflareinsights\.com\/[^"]*"[^>]*><\/script>/g;
 
@@ -33,7 +35,13 @@ function staticHostingFiles() {
 
 export default defineConfig({
   base: process.env.XCR_BASE_PATH ?? '/',
-  plugins: [excludeDraftNotes(), react(), analyticsBeacon(), staticHostingFiles()],
+  plugins: [
+    excludeDraftNotes(),
+    react(),
+    analyticsBeacon(),
+    staticHostingFiles(),
+    seoFiles({ enabled: SERVED_FROM_ROOT }),
+  ],
   optimizeDeps: {
     entries: ['index.html', 'src/**/*.{js,jsx}', '!src/**/*.test.{js,jsx}'],
   },

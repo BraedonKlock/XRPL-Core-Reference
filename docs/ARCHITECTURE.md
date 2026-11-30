@@ -161,7 +161,7 @@ public/data/current.json ──► manifest.json ──► navigation.json + sea
 
 ### Routing
 
-- `/` is the overview page, and `/symbols/<path>` is a symbol page using the published path. Unknown routes get a not-found page.
+- `/` is the overview page, and `/symbols/<path>` is a symbol page using the published path. Unknown routes get a not-found page, and the production server answers them with HTTP 404 (see [Search engine indexing](#search-engine-indexing)).
 - Symbol paths are read from `location.pathname`, not from route parameters. React Router decodes parameters, which would turn an encoded `%2F` inside a segment into a path separator. The raw pathname keeps the published encoding exactly.
 - `/symbols/<overload set>` lists every overload, and `/symbols/<overload set>/<hash>` shows a single overload.
 - The home and symbol pages are lazy-loaded route chunks. The homepage lists symbols by qualified name from `src/config/site.js` (`ARCHITECTURE_SYMBOLS`, `ESSENTIAL_TYPES`, `FEATURED_NAMESPACES`). Each row shows only the Developer Notes `purpose`, loaded through `useDeveloperNotes`, or an "Add notes" link to the symbol page; it never shows Doxygen briefs. `tests/integration/homepage-symbols.test.js` checks that every listed name exists in the published dataset. `ScrollRestoration` restores scroll positions on Back and Forward.
@@ -263,6 +263,26 @@ Every symbol page except namespace pages has a contribution button (`src/feature
   - If copying fails, GitHub isn't opened. The full text is shown read-only to copy by hand, with a link to the issue form.
 - **Trust.** Contributed text is only ever placed in form controls and the issue URL, never rendered. Everything is reviewed on GitHub before anyone adds it to `developer-notes/` by hand.
 
+## Search engine indexing
+
+The site stays a client-rendered application. Search engine support is a build step, a few server rules and page metadata; there is no pre-rendering or server-side rendering.
+
+- **Production origin:** `SITE_ORIGIN` (`https://xrpld.dev`) and `canonicalUrl()` live in `src/config/routes.js`, beside `symbolUrl()`, so the build, the server and the browser share one URL scheme. Every build, including `build:pages`, uses this origin for canonical URLs.
+- **Build files:** `scripts/build/seo-files.js` is a Vite plugin that runs only when the site is served from the root (not `build:pages`). It reads `public/data/current.json`, the manifest, the search index and the shards, then writes:
+  - `sitemap.xml`: the homepage and selected symbol pages as absolute `https://xrpld.dev` URLs, XML-escaped, deduplicated and sorted, with no `lastmod`, `priority` or `changefreq`. The build fails if a path is not URL-safe or the 50,000-URL or 50 MB limits would be exceeded.
+  - `robots.txt`: allows everything and names the sitemap.
+  - `images/xrpld-logo-black.png`: a stable URL for `og:image`.
+- **Sitemap selection:** a symbol is listed if it is a namespace, class, struct, union, concept or enum; if it is declared at namespace scope; if it, or any overload in its set, has source documentation (`documentation.status` is `present`); or if it has a published Developer Note. Undocumented class members, individual overload pages and search pages are not listed, but stay reachable through links. Published notes come from `publishedNoteSources()`, the same filter that removes drafts from the bundle, so drafts never influence the sitemap.
+- **Page metadata:** React's built-in `<title>`, `<link>` and `<meta>` support, with no metadata library.
+  - The homepage title is `HOME_PAGE_TITLE`; symbol titles keep the `<qualified name> <kind> – XRPLD C++ Reference` format. A page for one overload of a multi-overload set shows its parameter types.
+  - `symbolPageMetadataOf()` (`src/features/symbols/utils/page-metadata.js`) builds the title, description and canonical path from data the page has already loaded. The description is the kind and release, the symbol's own brief when it has one, and its declaring file. It never uses Developer Notes, so unpublished text cannot reach it.
+  - `useDocumentDescription()` updates the single static description tag in `index.html` in place and restores it when the page closes, so there is always exactly one description.
+  - The canonical link is rendered only by the homepage and symbol pages; `index.html` has none, so no stale canonical can remain. Canonical URLs never contain a query, fragment or trailing slash. The single overload of a function is canonical at its set URL; each overload of a multi-overload set is its own canonical page.
+  - The search page, the not-found page and the symbol-not-found state render `<meta name="robots" content="noindex">`.
+- **Server:** at startup the server builds a path lookup from the search index already in memory (`createSymbolResolver`). It uses `resolveSymbolPath()` from `src/services/documentation/symbol-directory.js`, the function the browser uses, on the raw request path, so the server and the browser cannot disagree about which symbol URLs exist. Unknown routes and unresolvable symbol paths get the application shell with status 404. `/search` gets `X-Robots-Tag: noindex`. An overload hash under a real function is accepted by shape only; if it does not exist, the page shows "Symbol not found" with a `noindex` tag.
+- **Static metadata:** `index.html` carries site-wide Open Graph and Twitter tags and a WebSite JSON-LD block. JSON-LD is a data block, not executed script, so the Content Security Policy is unchanged. Social previews are site-wide because social crawlers do not run JavaScript.
+- **Tests:** `scripts/build/seo-files.test.js` (selection, XML, escaping, limits, draft exclusion, build output), `tests/integration/seo-routes.test.js` (every symbol and overload URL is served and rendered, sitemap URLs are their own canonical URLs, titles and descriptions are unique), `scripts/deployment/production-server.test.js` (XML, robots.txt, 404s, `noindex`) and `tests/e2e/seo.spec.js` (metadata in the browser across navigation and history).
+
 ## Source categories
 
 `config/source-categories.js` maps repository paths to categories: `production` covers `include`, `src/libxrpl` and `src/xrpld`, and `test` covers `src/test`, `src/tests` and `src/benchmarks`. The selected categories set Doxygen's input and are recorded in the manifest. Every record and search row carries its category, so test symbols can be included and filtered later without schema changes.
@@ -316,3 +336,5 @@ Every symbol page except namespace pages has a contribution button (`src/feature
 | The dataset is committed to git                      | Deployments build from a reviewed commit without regenerating documentation; dataset updates are reviewable diffs. |
 | Railway CLI uploads instead of a GitHub connection   | Pushing can never change the live site, and Railway never needs access to the GitHub account.                      |
 | A dependency-free Node server instead of Caddy       | Same behaviour locally and on Railway, tested by Vitest and Playwright; allow-list serving from memory.            |
+| Client-rendered metadata instead of pre-rendering    | Google renders the application; pre-rendering thousands of pages would multiply server memory and startup work.    |
+| Server 404s from the search index already in memory  | Real 404s avoid soft-404 indexing; sharing `resolveSymbolPath()` keeps the server and browser in agreement.        |

@@ -36,7 +36,7 @@ test('overview identifies the documented release and commit', async ({ page, req
     'href',
     releaseUrl,
   );
-  await expect(page).toHaveTitle('XRPLD C++ Reference');
+  await expect(page).toHaveTitle('XRPLD C++ Reference – rippled C++ Documentation for the XRP Ledger');
   const logo = page
     .getByRole('link', { name: 'XRPLD C++ Reference' })
     .locator('[aria-hidden="true"]')

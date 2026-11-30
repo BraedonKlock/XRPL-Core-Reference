@@ -7,6 +7,7 @@ export function NotFoundPage() {
   return (
     <>
       <title>{`Page not found – ${SITE_NAME}`}</title>
+      <meta name="robots" content="noindex" />
       <EmptyState title="Page not found" headingLevel={1}>
         <p>
           This address does not match any page.{' '}

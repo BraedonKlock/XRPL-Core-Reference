@@ -3,6 +3,8 @@ import { existsSync, lstatSync, readdirSync, readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { extname, join, relative, sep } from 'node:path';
 import { gzipSync } from 'node:zlib';
+import { symbolPathFromPathname } from '../../src/config/routes.js';
+import { resolveSymbolPath } from '../../src/services/documentation/symbol-directory.js';
 
 const INDEX_PATH = '/index.html';
 const CURRENT_DATASET_PATH = '/data/current.json';
@@ -12,6 +14,10 @@ const ALLOWED_METHODS = 'GET, HEAD';
 const HSTS_VALUE = 'max-age=31536000';
 const ANALYTICS_SCRIPT_SOURCE = 'https://static.cloudflareinsights.com/beacon.min.js';
 const ANALYTICS_REPORTING_ORIGIN = 'https://cloudflareinsights.com';
+const SEARCH_ROUTE_PATTERN = /^\/search\/?$/i;
+const NOINDEX = 'noindex';
+const FUNCTION_ENTRY = Object.freeze({ kind: 'function' });
+const OTHER_ENTRY = Object.freeze({ kind: 'other' });
 
 const CONTENT_TYPES = Object.freeze({
   '.html': 'text/html; charset=utf-8',
@@ -19,6 +25,7 @@ const CONTENT_TYPES = Object.freeze({
   '.css': 'text/css; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
   '.txt': 'text/plain; charset=utf-8',
+  '.xml': 'application/xml; charset=utf-8',
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
   '.jpg': 'image/jpeg',
@@ -30,7 +37,16 @@ const CONTENT_TYPES = Object.freeze({
   '.woff2': 'font/woff2',
   '.webmanifest': 'application/manifest+json',
 });
-const COMPRESSIBLE_EXTENSIONS = new Set(['.html', '.js', '.css', '.json', '.txt', '.svg', '.webmanifest']);
+const COMPRESSIBLE_EXTENSIONS = new Set([
+  '.html',
+  '.js',
+  '.css',
+  '.json',
+  '.txt',
+  '.xml',
+  '.svg',
+  '.webmanifest',
+]);
 const ASSET_REQUEST =
   /\.(html?|[cm]?js|jsx|tsx?|css|json|txt|map|md|xml|ya?ml|toml|svg|png|jpe?g|gif|webp|avif|ico|woff2?|ttf|otf|eot|webmanifest|wasm)$/i;
 const ASSET_DIRECTORIES = ['/assets/', '/data/'];
@@ -117,6 +133,37 @@ function createEntry(urlPath, body) {
   };
 }
 
+function loadSymbolDirectory(files, manifestPath) {
+  const datasetDirectory = manifestPath.slice(0, manifestPath.lastIndexOf('/') + 1);
+  const manifest = JSON.parse(files.get(`/data/${manifestPath}`).body.toString('utf8'));
+  const searchIndexPath = `/data/${datasetDirectory}${manifest.files?.searchIndex?.path}`;
+  const searchIndex = files.get(searchIndexPath);
+  if (!searchIndex) {
+    throw new SiteLoadError(`The build's search index ${searchIndexPath.slice(1)} is missing.`);
+  }
+  return createSymbolResolver(JSON.parse(searchIndex.body.toString('utf8')));
+}
+
+export function createSymbolResolver({ columns, rows }) {
+  const pathColumn = columns.indexOf('path');
+  const kindColumn = columns.indexOf('kind');
+  const entries = new Map(
+    rows.map((row) => [row[pathColumn], row[kindColumn] === 'function' ? FUNCTION_ENTRY : OTHER_ENTRY]),
+  );
+  return { resolve: (symbolPath) => resolveSymbolPath(symbolPath, (path) => entries.get(path)) };
+}
+
+export function classifyRoute(routePath, symbols) {
+  if (routePath === '/') {
+    return 'page';
+  }
+  if (SEARCH_ROUTE_PATTERN.test(routePath)) {
+    return 'unindexed';
+  }
+  const symbolPath = symbolPathFromPathname(routePath);
+  return symbolPath && symbols.resolve(symbolPath) ? 'page' : 'missing';
+}
+
 export function loadSite(root) {
   if (!existsSync(join(root, 'index.html'))) {
     throw new SiteLoadError(`No production build found at ${root}. Run "npm run build" first.`);
@@ -140,6 +187,7 @@ export function loadSite(root) {
   return {
     files,
     commitSha,
+    symbols: loadSymbolDirectory(files, manifest),
     contentSecurityPolicy: contentSecurityPolicy(inlineScriptHashes(html)),
   };
 }
@@ -176,17 +224,18 @@ function acceptsGzip(request) {
   return /\bgzip\b/.test(request.headers['accept-encoding'] ?? '');
 }
 
-function sendEntry(response, request, site, entry) {
+function sendEntry(response, request, site, entry, { status = 200, extraHeaders = {} } = {}) {
   const headers = {
     ...securityHeaders(site, request),
     'Content-Type': entry.contentType,
     'Cache-Control': entry.cacheControl,
     ETag: entry.etag,
+    ...extraHeaders,
   };
   if (entry.gzipBody) {
     headers.Vary = 'Accept-Encoding';
   }
-  if (request.headers['if-none-match'] === entry.etag) {
+  if (status === 200 && request.headers['if-none-match'] === entry.etag) {
     response.writeHead(304, headers);
     response.end();
     return;
@@ -197,7 +246,7 @@ function sendEntry(response, request, site, entry) {
     headers['Content-Encoding'] = 'gzip';
   }
   headers['Content-Length'] = body.length;
-  response.writeHead(200, headers);
+  response.writeHead(status, headers);
   response.end(request.method === 'HEAD' ? undefined : body);
 }
 
@@ -225,7 +274,7 @@ export function classifyRequestPath(rawUrl) {
   const lookupPath = decodedPath === '/' ? INDEX_PATH : decodedPath;
   const isAsset =
     ASSET_DIRECTORIES.some((directory) => decodedPath.startsWith(directory)) || ASSET_REQUEST.test(rawPath);
-  return { kind: isAsset ? 'asset' : 'route', lookupPath };
+  return { kind: isAsset ? 'asset' : 'route', lookupPath, routePath: rawPath };
 }
 
 export function createRequestHandler(site, { onError = () => {} } = {}) {
@@ -253,7 +302,11 @@ export function createRequestHandler(site, { onError = () => {} } = {}) {
         sendText(response, request, site, 404, 'Not found');
         return;
       }
-      sendEntry(response, request, site, site.files.get(INDEX_PATH));
+      const route = classifyRoute(target.routePath, site.symbols);
+      sendEntry(response, request, site, site.files.get(INDEX_PATH), {
+        status: route === 'missing' ? 404 : 200,
+        extraHeaders: route === 'unindexed' ? { 'X-Robots-Tag': NOINDEX } : {},
+      });
     } catch (error) {
       onError(error);
       if (!response.headersSent) {

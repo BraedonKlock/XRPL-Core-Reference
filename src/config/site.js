@@ -1,4 +1,5 @@
 export const SITE_NAME = 'XRPLD C++ Reference';
+export const HOME_PAGE_TITLE = `${SITE_NAME} – rippled C++ Documentation for the XRP Ledger`;
 export const SITE_TAGLINE =
   "Explore the C++ internals of rippled, the XRP Ledger's core server implementation.";
 export const DATASET_BASE_URL = `${import.meta.env.BASE_URL}data/`;

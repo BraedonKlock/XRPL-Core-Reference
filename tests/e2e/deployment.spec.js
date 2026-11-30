@@ -82,3 +82,15 @@ test('development-only files are not published', async ({ request }) => {
     expect((await request.get(path)).status(), path).toBe(404);
   }
 });
+
+test('search engine files advertise only the production origin', async ({ page, request }) => {
+  for (const path of ['sitemap.xml', 'robots.txt']) {
+    expect((await request.get(path)).status(), path).toBe(404);
+  }
+  await page.goto('symbols/xrpl/ApplyContext');
+  await expect(page.getByRole('heading', { level: 1, name: 'ApplyContext' })).toBeVisible();
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    'href',
+    'https://xrpld.dev/symbols/xrpl/ApplyContext',
+  );
+});
