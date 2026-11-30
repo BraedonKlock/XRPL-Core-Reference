@@ -14,6 +14,10 @@ const NOTE_FILE_EXTENSION = '.json';
 const SHORT_SHA_LENGTH = 7;
 const MAXIMUM_LISTED_CANDIDATES = 12;
 
+export function noteFileNameOf(symbol) {
+  return `${symbol.replaceAll('::', '.')}${NOTE_FILE_EXTENSION}`;
+}
+
 function listNoteFiles(directory) {
   if (!existsSync(directory)) {
     return [];
@@ -186,6 +190,10 @@ export async function validateDeveloperNotes({ notesDirectory, dataDirectory, da
     }
     const entry = parsed.data;
     entryCount += 1;
+    const expectedFile = noteFileNameOf(entry.symbol);
+    if (file !== expectedFile) {
+      error(`must be named "${expectedFile}" to match its symbol`);
+    }
     if (claims.has(entry.symbol)) {
       error(`duplicates the entry for "${entry.symbol}" in ${claims.get(entry.symbol)}`);
     } else {

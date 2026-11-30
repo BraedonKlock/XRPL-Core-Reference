@@ -41,13 +41,13 @@ async function validate(files) {
 describe('developer notes validation', () => {
   it('accepts a function family with signature examples and a class with plain examples', async () => {
     const result = await validate({
-      'xrpl/view.json': entry(VIEW, {
+      'xrpl.ApplyContext.view.json': entry(VIEW, {
         verifiedAt: COMMIT,
         importantNotes:
           'See [ApplyView](symbol:xrpl::ApplyView) and [the const view](symbol:xrpl::ApplyContext::view()const).',
         examples: [example('xrpl::ApplyContext::view()'), example('xrpl::ApplyContext::view()const')],
       }),
-      'xrpl/STTx.json': entry('xrpl::STTx', {
+      'xrpl.STTx.json': entry('xrpl::STTx', {
         examples: [example(null, { explanation: 'See [view](symbol:xrpl::ApplyContext::view).' })],
       }),
       'README.md': '# not a note',
@@ -80,24 +80,43 @@ describe('developer notes validation', () => {
   });
 
   it('reports duplicate files for the same symbol', async () => {
-    const result = await validate({ 'a.json': entry('xrpl::STTx'), 'nested/b.json': entry('xrpl::STTx') });
-    expect(result.errors).toEqual(['nested/b.json: duplicates the entry for "xrpl::STTx" in a.json']);
+    const result = await validate({
+      'xrpl.STTx.json': entry('xrpl::STTx'),
+      'nested/xrpl.STTx.json': entry('xrpl::STTx'),
+    });
+    expect(result.errors).toEqual([
+      'nested/xrpl.STTx.json: must be named "xrpl.STTx.json" to match its symbol',
+      'xrpl.STTx.json: duplicates the entry for "xrpl::STTx" in nested/xrpl.STTx.json',
+    ]);
+  });
+
+  it('requires each file to be named after its symbol at the top level', async () => {
+    const result = await validate({
+      'xrpl/xrpl.STTx.json': entry('xrpl::STTx'),
+      'view.json': entry(VIEW),
+      'xrpl::ApplyView.json': entry('xrpl::ApplyView'),
+    });
+    expect(result.errors).toEqual([
+      'view.json: must be named "xrpl.ApplyContext.view.json" to match its symbol',
+      'xrpl/xrpl.STTx.json: must be named "xrpl.STTx.json" to match its symbol',
+      'xrpl::ApplyView.json: must be named "xrpl.ApplyView.json" to match its symbol',
+    ]);
   });
 
   it('reports missing symbols and signatures used as the file symbol', async () => {
     const result = await validate({
-      'missing.json': entry('xrpl::DoesNotExist'),
-      'signature.json': entry('xrpl::ApplyContext::view()const'),
+      'xrpl.DoesNotExist.json': entry('xrpl::DoesNotExist'),
+      'xrpl.ApplyContext.view()const.json': entry('xrpl::ApplyContext::view()const'),
     });
     expect(result.errors).toEqual([
-      'missing.json: symbol "xrpl::DoesNotExist" does not match any symbol in the dataset',
-      `signature.json: symbol "xrpl::ApplyContext::view()const" is a signature. Use the qualified name "${VIEW}" and put the signature on each example`,
+      `xrpl.ApplyContext.view()const.json: symbol "xrpl::ApplyContext::view()const" is a signature. Use the qualified name "${VIEW}" and put the signature on each example`,
+      'xrpl.DoesNotExist.json: symbol "xrpl::DoesNotExist" does not match any symbol in the dataset',
     ]);
   });
 
   it('requires example signatures for functions and checks that they belong to the family', async () => {
     const result = await validate({
-      'view.json': entry(VIEW, {
+      'xrpl.ApplyContext.view.json': entry(VIEW, {
         examples: [
           example(null),
           example('xrpl::ApplyContext::view(int)'),
@@ -106,49 +125,49 @@ describe('developer notes validation', () => {
       }),
     });
     expect(result.errors).toEqual([
-      `view.json: examples[0].signature is required for a function. Available signatures: ${VIEW_SIGNATURES}`,
-      `view.json: examples[1].signature "xrpl::ApplyContext::view(int)" is not an overload of ${VIEW}. Available signatures: ${VIEW_SIGNATURES}`,
-      `view.json: examples[2].signature "xrpl::ApplyView::ApplyView()" is not an overload of ${VIEW}. Available signatures: ${VIEW_SIGNATURES}`,
+      `xrpl.ApplyContext.view.json: examples[0].signature is required for a function. Available signatures: ${VIEW_SIGNATURES}`,
+      `xrpl.ApplyContext.view.json: examples[1].signature "xrpl::ApplyContext::view(int)" is not an overload of ${VIEW}. Available signatures: ${VIEW_SIGNATURES}`,
+      `xrpl.ApplyContext.view.json: examples[2].signature "xrpl::ApplyView::ApplyView()" is not an overload of ${VIEW}. Available signatures: ${VIEW_SIGNATURES}`,
     ]);
   });
 
   it('rejects signatures on examples for non-function symbols', async () => {
     const result = await validate({
-      'sttx.json': entry('xrpl::STTx', { examples: [example('xrpl::STTx::STTx()')] }),
+      'xrpl.STTx.json': entry('xrpl::STTx', { examples: [example('xrpl::STTx::STTx()')] }),
     });
     expect(result.errors).toEqual([
-      'sttx.json: examples[0].signature: "xrpl::STTx" is not a function, so examples must not have a signature',
+      'xrpl.STTx.json: examples[0].signature: "xrpl::STTx" is not a function, so examples must not have a signature',
     ]);
   });
 
   it('reports broken symbol links and unsafe links in every Markdown field', async () => {
     const result = await validate({
-      'sttx.json': entry('xrpl::STTx', {
+      'xrpl.STTx.json': entry('xrpl::STTx', {
         purpose: 'See [gone](symbol:xrpl::Gone) and [bad](javascript:alert(1)).',
         importantNotes: 'Old scheme: [set](overloads:xrpl::ApplyContext::view).',
         examples: [example(null, { explanation: 'Uses [view](symbol:xrpl::ApplyContext::view(int)).' })],
       }),
     });
     expect(result.errors).toEqual([
-      'sttx.json: purpose: link "javascript:alert(1)" must use https:, http: or symbol:',
-      'sttx.json: importantNotes: link "overloads:xrpl::ApplyContext::view" must use https:, http: or symbol:',
-      'sttx.json: purpose link "symbol:xrpl::Gone": "xrpl::Gone" does not match any symbol in the dataset',
-      `sttx.json: examples[0].explanation link "symbol:xrpl::ApplyContext::view(int)": "xrpl::ApplyContext::view(int)" does not match any overload of ${VIEW}. Available signatures: ${VIEW_SIGNATURES}`,
+      'xrpl.STTx.json: purpose: link "javascript:alert(1)" must use https:, http: or symbol:',
+      'xrpl.STTx.json: importantNotes: link "overloads:xrpl::ApplyContext::view" must use https:, http: or symbol:',
+      'xrpl.STTx.json: purpose link "symbol:xrpl::Gone": "xrpl::Gone" does not match any symbol in the dataset',
+      `xrpl.STTx.json: examples[0].explanation link "symbol:xrpl::ApplyContext::view(int)": "xrpl::ApplyContext::view(int)" does not match any overload of ${VIEW}. Available signatures: ${VIEW_SIGNATURES}`,
     ]);
   });
 
   it('warns about drafts, draft examples and entries verified against another commit', async () => {
     const result = await validate({
-      'sttx.json': entry('xrpl::STTx', { draft: true, verifiedAt: OTHER_COMMIT }),
-      'view.json': entry(VIEW, {
+      'xrpl.STTx.json': entry('xrpl::STTx', { draft: true, verifiedAt: OTHER_COMMIT }),
+      'xrpl.ApplyContext.view.json': entry(VIEW, {
         examples: [example('xrpl::ApplyContext::view()', { title: 'Unreviewed', draft: true })],
       }),
     });
     expect(result.errors).toEqual([]);
     expect(result.warnings).toEqual([
-      'sttx.json: was verified against rippled aaaaaaa, but the dataset documents c2534ff',
-      'sttx.json: is marked as a draft',
-      'view.json: examples[0] "Unreviewed" is marked as a draft',
+      'xrpl.ApplyContext.view.json: examples[0] "Unreviewed" is marked as a draft',
+      'xrpl.STTx.json: was verified against rippled aaaaaaa, but the dataset documents c2534ff',
+      'xrpl.STTx.json: is marked as a draft',
     ]);
   });
 });

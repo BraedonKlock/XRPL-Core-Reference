@@ -4,7 +4,7 @@ import { expect, test } from './support/test.js';
 import { openPage } from './support/site.js';
 
 const OVERLOAD_SET_PAGE = '/symbols/xrpl/isXRP';
-const ENTRY = JSON.parse(readFileSync(join(process.cwd(), 'developer-notes', 'xrpl', 'isXRP.json'), 'utf8'));
+const ENTRY = JSON.parse(readFileSync(join(process.cwd(), 'developer-notes', 'xrpl.isXRP.json'), 'utf8'));
 const PURPOSE = ENTRY.purpose.replaceAll('`', '');
 const IMPORTANT_NOTES = ENTRY.importantNotes.replaceAll('`', '');
 

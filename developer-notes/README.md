@@ -3,14 +3,15 @@
 Hand-written guidance shown on symbol pages, alongside the generated Doxygen documentation. Each file adds up to two collapsed sections to a symbol's page: **Developer notes** (Purpose and Important notes) and **Code examples**.
 
 - There is one JSON file per function family or class. Edit them by hand.
-- Files live anywhere under `developer-notes/` and are committed to git. Doxygen generation never touches this directory.
+- Each file sits directly in `developer-notes/` and is named after its `symbol`, with `::` replaced by `.` (see [File names](#file-names)).
+- Files are committed to git. Doxygen generation never touches this directory.
 - A symbol without a file renders exactly as before.
 
 Visitors can also suggest notes from any symbol page. The button reads **Add Developer Notes**, or **Improve Developer Notes** when the page already shows published notes. It opens a prefilled GitHub issue. The issue includes the exact `signature` for each example, ready to paste into `examples[].signature`. Suggestions are only added here after review.
 
 ## Example
 
-`developer-notes/xrpl/isXRP.json`:
+`developer-notes/xrpl.isXRP.json`:
 
 ```json
 {
@@ -54,6 +55,18 @@ Each example has:
 
 A file needs at least one of `purpose`, `importantNotes` or `examples`. Unknown fields are rejected, which catches typos. In JSON, write a line break as `\n` and a paragraph break as `\n\n`.
 
+## File names
+
+The file name is the `symbol` with every `::` replaced by `.`, plus `.json`. Files sit directly in `developer-notes/`, with no subfolders.
+
+| `symbol`                 | File                        |
+| ------------------------ | --------------------------- |
+| `xrpl::Application`      | `xrpl.Application.json`     |
+| `xrpl::isXRP`            | `xrpl.isXRP.json`           |
+| `xrpl::Payment::doApply` | `xrpl.Payment.doApply.json` |
+
+Functions with the same name in different classes or namespaces get different files, so names never collide. Dots are used instead of `::` because Windows does not allow `:` in file names. The validator reports any file whose name does not match its `symbol`.
+
 ## Where content appears
 
 - **Purpose and Important notes** appear on the class page, or, for a function, on the overload list and on every overload's page.
@@ -96,6 +109,7 @@ npm run notes:validate
 This checks every file against the published dataset. It reports:
 
 - invalid JSON and unknown or missing fields;
+- file names that don't match the `symbol`;
 - duplicate files for one symbol;
 - symbols that don't exist;
 - example signatures that aren't overloads of the file's function, and signatures on non-function symbols;
