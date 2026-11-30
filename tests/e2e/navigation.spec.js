@@ -204,3 +204,19 @@ test('the full search page filters by kind', async ({ page }) => {
   await expect(results.getByRole('link', { name: /PreflightContext/ }).first()).toBeVisible();
   await expect(results).not.toContainText(/method|constructor/);
 });
+
+test('the homepage search action opens the search page and / still focuses the header search', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await page.getByRole('main').waitFor();
+  await page.keyboard.press('/');
+  await page.keyboard.type('LedgerMaster');
+  await expect(page.getByRole('option').first()).toContainText('LedgerMaster');
+  await page.keyboard.press('Escape');
+  await page.getByRole('link', { name: 'Search all symbols' }).click();
+  await expect(page).toHaveURL(/\/search$/);
+  await page.goBack();
+  await page.getByRole('link', { name: /^Start with Application/ }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Application' })).toBeVisible();
+});

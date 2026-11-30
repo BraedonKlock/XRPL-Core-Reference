@@ -71,6 +71,7 @@ Functions with the same name in different classes or namespaces get different fi
 
 - **Purpose and Important notes** appear on the class page, or, for a function, on the overload list and on every overload's page.
 - **Code examples** for a function appear only on the page of the overload named by `signature`. For a class, all examples appear on the class page.
+- **Purpose** also appears on the homepage when the symbol is listed in Server architecture or Essential types.
 
 ## Signatures
 

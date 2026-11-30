@@ -49,7 +49,7 @@ test('assets, favicon and the dataset load from the repository sub-path', async 
 
 test('in-app links stay under the repository sub-path', async ({ page }) => {
   await page.goto('./');
-  await page.getByRole('list', { name: 'Core types' }).getByRole('link', { name: 'STTx' }).click();
+  await page.getByRole('list', { name: 'Essential types' }).getByRole('link', { name: 'STTx' }).click();
   await expect(page).toHaveURL(/\/XRPL-Core-Reference\/symbols\/xrpl\/STTx$/);
   await page.getByRole('navigation', { name: 'Breadcrumb' }).getByRole('link', { name: 'Overview' }).click();
   await expect(page).toHaveURL(/\/XRPL-Core-Reference\/$/);

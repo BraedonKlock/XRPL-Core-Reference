@@ -31,7 +31,7 @@ src/
   components/                Shared presentation: layout, navigation, feedback states, UI primitives
   features/
     navigation/              Namespace and class tree in the sidebar
-    home/                    Overview page: revision, core types, namespaces, statistics
+    home/                    Overview page: hero, server architecture, essential types, Developer Notes, namespaces, resources, revision, statistics
     search/                  Ranking engine, header search box, full results page with filters
     symbols/                 Reference pages: member tables, method pages, inheritance, clickable types
   services/documentation/    Dataset client, symbol directory, GitHub source links (no React)
@@ -164,7 +164,7 @@ public/data/current.json ──► manifest.json ──► navigation.json + sea
 - `/` is the overview page, and `/symbols/<path>` is a symbol page using the published path. Unknown routes get a not-found page.
 - Symbol paths are read from `location.pathname`, not from route parameters. React Router decodes parameters, which would turn an encoded `%2F` inside a segment into a path separator. The raw pathname keeps the published encoding exactly.
 - `/symbols/<overload set>` lists every overload, and `/symbols/<overload set>/<hash>` shows a single overload.
-- The home and symbol pages are lazy-loaded route chunks. `ScrollRestoration` restores scroll positions on Back and Forward.
+- The home and symbol pages are lazy-loaded route chunks. The homepage lists symbols by qualified name from `src/config/site.js` (`ARCHITECTURE_SYMBOLS`, `ESSENTIAL_TYPES`, `FEATURED_NAMESPACES`). Each row shows only the Developer Notes `purpose`, loaded through `useDeveloperNotes`, or an "Add notes" link to the symbol page; it never shows Doxygen briefs. `tests/integration/homepage-symbols.test.js` checks that every listed name exists in the published dataset. `ScrollRestoration` restores scroll positions on Back and Forward.
 
 ### Search
 

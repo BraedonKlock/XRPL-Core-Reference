@@ -35,12 +35,12 @@ describe('application with the rippled fixture dataset', () => {
       'href',
       `https://github.com/XRPLF/rippled/commit/${COMMIT}`,
     );
-    const coreTypes = screen.getByRole('list', { name: 'Core types' });
-    expect(within(coreTypes).getByRole('link', { name: 'ApplyContext' })).toHaveAttribute(
+    const essentialTypes = screen.getByRole('list', { name: 'Essential types' });
+    expect(within(essentialTypes).getByRole('link', { name: 'STTx' })).toHaveAttribute(
       'href',
-      '/symbols/xrpl/ApplyContext',
+      '/symbols/xrpl/STTx',
     );
-    expect(within(coreTypes).queryByRole('link', { name: 'Transactor' })).not.toBeInTheDocument();
+    expect(within(essentialTypes).queryByRole('link', { name: 'Transactor' })).not.toBeInTheDocument();
   });
 
   it('navigates from the sidebar to a class page with pinned source links', async () => {
