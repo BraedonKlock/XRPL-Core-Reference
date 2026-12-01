@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 2,
+  "symbol": "xrpl::Asset::native",
+  "purpose": "Used to check an asset is XRP.",
+  "importantNotes": "Prefer [`isXRP()`](symbol:xrpl::isXRP(Asset const&)) as it provides the same functionality and is more explicit in meaning."
+}
