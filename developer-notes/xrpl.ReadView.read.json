@@ -1,0 +1,5 @@
+{
+  "schemaVersion": 2,
+  "symbol": "xrpl::ReadView::read",
+  "importantNotes": "If you only need to check whether an SLE exists, use [`exists()`](symbol:xrpl::ReadView::exists(Keylet const&)const) instead. It states the intent more clearly and can be more efficient."
+}
