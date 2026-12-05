@@ -1,0 +1,5 @@
+{
+  "schemaVersion": 2,
+  "symbol": "xrpl::ApplicationImp",
+  "purpose": "`ApplicationImp` is the concrete implementation of the `Application` interface and serves as the central orchestrator of the `xrpld` server. It owns and manages the core subsystems responsible for ledger management, transaction processing, networking, consensus-related services, and persistent storage. It coordinates their initialization, operation, and shutdown throughout the application's lifecycle."
+}
