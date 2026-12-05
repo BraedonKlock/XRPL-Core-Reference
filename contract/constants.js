@@ -4,12 +4,12 @@ export const SOURCE_REPOSITORY = Object.freeze({
   name: 'XRPLF/rippled',
   url: 'https://github.com/XRPLF/rippled.git',
   webUrl: 'https://github.com/XRPLF/rippled',
-  branch: 'develop',
+  branch: 'release/3.5.x',
 });
 
 export const SOURCE_RELEASE = Object.freeze({
-  tag: '3.4.1',
-  commitSha: '00e640751460c137636fdb6dae6b4280de355d81',
+  tag: '3.5.0',
+  commitSha: 'fc46e966d221aea0b78d9d3088c5c0be4151b79f',
 });
 
 export const COMPOUND_KINDS = Object.freeze(['namespace', 'class', 'struct', 'union', 'concept']);

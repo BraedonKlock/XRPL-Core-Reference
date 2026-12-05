@@ -69,16 +69,17 @@ function describeDatasetConsistency(label, loadContext) {
     let dataset;
     let sourceRoot;
     let expectedRelease;
+    let expectedBranch;
 
     beforeAll(async () => {
-      ({ dataset, sourceRoot, expectedRelease } = await loadContext());
+      ({ dataset, sourceRoot, expectedRelease, expectedBranch } = await loadContext());
     });
 
     it('comes entirely from one pinned commit', () => {
       const { pointer, manifest, shards, searchIndex, navigation, relationships } = dataset;
       expect(manifest.source.commitSha).toBe(pointer.commitSha);
       expect(manifest.source.repository).toBe('XRPLF/rippled');
-      expect(manifest.source.branch).toBe('develop');
+      expect(manifest.source.branch).toBe(expectedBranch);
       expect(manifest.source.tag).toBe(expectedRelease?.tag ?? null);
       if (expectedRelease) {
         expect(manifest.source.commitSha).toBe(expectedRelease.commitSha);
@@ -239,6 +240,7 @@ describeDatasetConsistency('fixture dataset consistency', async () => ({
   dataset: loadDataset(await buildFixtureDataset()),
   sourceRoot: join(PROJECT_PATHS.fixtureDirectory, 'source'),
   expectedRelease: null,
+  expectedBranch: 'develop',
 }));
 
 const PUBLISHED_POINTER = join(PROJECT_PATHS.datasetOutputDirectory, 'current.json');
@@ -251,5 +253,6 @@ describe.skipIf(!canCheckPublishedDataset)('published dataset', () => {
     dataset: loadDataset(PROJECT_PATHS.datasetOutputDirectory),
     sourceRoot: PROJECT_PATHS.sourceCheckout,
     expectedRelease: SOURCE_RELEASE,
+    expectedBranch: 'release/3.5.x',
   }));
 });

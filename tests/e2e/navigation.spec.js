@@ -63,9 +63,9 @@ test('browse from the namespace tree to a class and back', async ({ page, reques
   await expect(page).toHaveURL(/\/symbols\/xrpl\/ApplyContext$/);
   await expect(page.getByRole('heading', { level: 1, name: 'ApplyContext' })).toBeVisible();
   await expect(page.getByText('State information when applying a tx.')).toBeVisible();
-  await expect(page.getByRole('link', { name: 'include/xrpl/tx/ApplyContext.h:27' })).toHaveAttribute(
+  await expect(page.getByRole('link', { name: 'include/xrpl/tx/ApplyContext.h:26' })).toHaveAttribute(
     'href',
-    `https://github.com/XRPLF/rippled/blob/${commitSha}/include/xrpl/tx/ApplyContext.h#L27`,
+    `https://github.com/XRPLF/rippled/blob/${commitSha}/include/xrpl/tx/ApplyContext.h#L26`,
   );
   await expect(page).toHaveTitle(/xrpl::ApplyContext class/);
 

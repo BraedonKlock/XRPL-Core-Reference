@@ -104,7 +104,7 @@ test.describe('page metadata', () => {
       title: 'xrpl::Application class – XRPLD C++ Reference',
       canonicals: [`${ORIGIN}/symbols/xrpl/Application`],
       descriptions: [
-        'xrpl::Application class in rippled 3.4.1. Declared in src/xrpld/app/main/Application.h.',
+        'xrpl::Application class in rippled 3.5.0. Declared in src/xrpld/app/main/Application.h.',
       ],
       robots: [],
     });
@@ -175,7 +175,7 @@ test.describe('page metadata', () => {
       title: 'xrpl::Application class – XRPLD C++ Reference',
       canonicals: [`${ORIGIN}/symbols/xrpl/Application`],
       descriptions: [
-        'xrpl::Application class in rippled 3.4.1. Declared in src/xrpld/app/main/Application.h.',
+        'xrpl::Application class in rippled 3.5.0. Declared in src/xrpld/app/main/Application.h.',
       ],
       robots: [],
     };

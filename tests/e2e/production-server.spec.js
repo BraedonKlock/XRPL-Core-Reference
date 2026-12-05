@@ -148,7 +148,7 @@ test('the served dataset is the pinned rippled release', async ({ request }) => 
   const manifest = await (await request.get(`/data/${pointer.manifest}`)).json();
   expect(manifest.source).toMatchObject({
     repository: 'XRPLF/rippled',
-    branch: 'develop',
+    branch: 'release/3.5.x',
     commitSha: pointer.commitSha,
     tag: SOURCE_RELEASE.tag,
   });
