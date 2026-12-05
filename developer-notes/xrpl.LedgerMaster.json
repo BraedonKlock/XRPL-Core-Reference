@@ -1,0 +1,5 @@
+{
+  "schemaVersion": 2,
+  "symbol": "xrpl::LedgerMaster",
+  "purpose": "`LedgerMaster` is responsible for managing and tracking the state and progression of ledgers within the `xrpld` server. It provides access to the current, closed, validated, and published ledgers, manages ledger history and retrieval, and coordinates ledger advancement and synchronization with the network. It also manages held transactions and tracks the availability of historical ledger data."
+}

@@ -102,12 +102,12 @@ test.describe('developer notes in the production build', () => {
       }
     }
     expect(shown).toBeGreaterThan(0);
-    const ledgerMaster = page
+    const openLedger = page
       .getByRole('list', { name: 'Server architecture', exact: true })
       .getByRole('listitem')
-      .filter({ has: page.getByRole('link', { name: 'LedgerMaster', exact: true }) });
-    await ledgerMaster.getByRole('link', { name: 'Add notes for LedgerMaster' }).click();
-    await expect(page.getByRole('heading', { level: 1, name: 'LedgerMaster' })).toBeVisible();
+      .filter({ has: page.getByRole('link', { name: 'OpenLedger', exact: true }) });
+    await openLedger.getByRole('link', { name: 'Add notes for OpenLedger' }).click();
+    await expect(page.getByRole('heading', { level: 1, name: 'OpenLedger' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Add Developer Notes' })).toBeVisible();
   });
 });

@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 2,
+  "symbol": "xrpl::STNumber::associateAsset",
+  "purpose": "Associates an Asset with an STNumber and rounds its stored numeric value to the precision required by that asset. This allows STNumber to represent asset-specific amounts without duplicating asset information in the serialized ledger entry.",
+  "importantNotes": "The associated asset is stored at runtime and is not serialized to the ledger.\n\nThis method may modify the underlying numeric value through rounding.\n\nUnlike STAmount, STNumber relies on external context to determine which asset its value represents.\n\nTypically invoked through the standalone xrpl::associateAsset() function near the end of a transactor's doApply(), after modifications to the ledger entry are complete.\n\nUsed by numeric fields within Vault, LoanBroker, and Loan ledger entries, where the associated asset is the Vault's underlying asset."
+}

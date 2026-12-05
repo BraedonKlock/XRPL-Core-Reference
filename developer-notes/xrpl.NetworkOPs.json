@@ -1,0 +1,5 @@
+{
+  "schemaVersion": 2,
+  "symbol": "xrpl::NetworkOPs",
+  "purpose": "`NetworkOPs` is an abstract interface that defines the primary operational functionality of the `xrpld` server. It serves as the intermediary between clients, the local server, and the XRP Ledger network. It provides functionality for transaction submission and processing, consensus coordination, network state management, and client subscriptions. It also exposes server and network information used by RPC handlers and other subsystems."
+}
