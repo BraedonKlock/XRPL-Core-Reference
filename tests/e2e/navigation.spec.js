@@ -125,7 +125,7 @@ test('the mobile navigation drawer opens and closes after navigating', async ({ 
     !(await page.getByRole('button', { name: 'Open navigation' }).isVisible()),
     'The drawer only exists on narrow screens',
   );
-  const drawer = page.getByRole('complementary', { name: 'Symbol navigation' });
+  const drawer = page.getByRole('complementary', { name: 'Reference navigation' });
   await page.goto('/');
   const menuButton = page.getByRole('button', { name: 'Open navigation' });
   await menuButton.click();

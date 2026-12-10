@@ -3,11 +3,17 @@ import { existsSync, lstatSync, readdirSync, readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { extname, join, relative, sep } from 'node:path';
 import { gzipSync } from 'node:zlib';
-import { symbolPathFromPathname } from '../../src/config/routes.js';
+import {
+  TRANSACTION_REFERENCE_FILES,
+  TRANSACTION_REFERENCE_OUTPUT_DIRECTORY,
+} from '../../contract/transaction-reference.js';
+import { symbolPathFromPathname, transactionReferenceRoutes } from '../../src/config/routes.js';
 import { resolveSymbolPath } from '../../src/services/documentation/symbol-directory.js';
 
 const INDEX_PATH = '/index.html';
 const CURRENT_DATASET_PATH = '/data/current.json';
+const TRANSACTION_REFERENCE_INDEX_PATH = `/${TRANSACTION_REFERENCE_OUTPUT_DIRECTORY}/${TRANSACTION_REFERENCE_FILES.index}`;
+const NO_TRANSACTION_ROUTES = Object.freeze(new Set());
 const EXCLUDED_FILES = new Set(['/404.html']);
 const MINIMUM_COMPRESSED_BYTES = 1024;
 const ALLOWED_METHODS = 'GET, HEAD';
@@ -153,8 +159,21 @@ export function createSymbolResolver({ columns, rows }) {
   return { resolve: (symbolPath) => resolveSymbolPath(symbolPath, (path) => entries.get(path)) };
 }
 
-export function classifyRoute(routePath, symbols) {
+function loadTransactionRoutes(files) {
+  const index = files.get(TRANSACTION_REFERENCE_INDEX_PATH);
+  if (!index) {
+    throw new SiteLoadError(
+      `The build's transaction reference ${TRANSACTION_REFERENCE_INDEX_PATH.slice(1)} is missing.`,
+    );
+  }
+  return new Set(transactionReferenceRoutes(JSON.parse(index.body.toString('utf8'))));
+}
+
+export function classifyRoute(routePath, symbols, transactionRoutes = NO_TRANSACTION_ROUTES) {
   if (routePath === '/') {
+    return 'page';
+  }
+  if (transactionRoutes.has(routePath.replace(/\/+$/, ''))) {
     return 'page';
   }
   if (SEARCH_ROUTE_PATTERN.test(routePath)) {
@@ -188,6 +207,7 @@ export function loadSite(root) {
     files,
     commitSha,
     symbols: loadSymbolDirectory(files, manifest),
+    transactionRoutes: loadTransactionRoutes(files),
     contentSecurityPolicy: contentSecurityPolicy(inlineScriptHashes(html)),
   };
 }
@@ -302,7 +322,7 @@ export function createRequestHandler(site, { onError = () => {} } = {}) {
         sendText(response, request, site, 404, 'Not found');
         return;
       }
-      const route = classifyRoute(target.routePath, site.symbols);
+      const route = classifyRoute(target.routePath, site.symbols, site.transactionRoutes);
       sendEntry(response, request, site, site.files.get(INDEX_PATH), {
         status: route === 'missing' ? 404 : 200,
         extraHeaders: route === 'unindexed' ? { 'X-Robots-Tag': NOINDEX } : {},

@@ -14,6 +14,7 @@ contract/                    Published data contract shared by the engine and th
   constants.js               Schema version, symbol kinds, dataset file names, search index columns
   schema.js                  Zod schemas for every published file
   developer-notes.js         Developer notes schema, symbol links, browser-side overload hashing
+  transaction-reference.js   Transaction Reference schemas and file names
   markdown.js                Safe Markdown subset used by developer notes
 scripts/documentation/
   cli.js                     Command entry point (extract, build, generate, validate, fixtures)
@@ -34,6 +35,7 @@ src/
     home/                    Overview page: hero, server architecture, essential types, Developer Notes, namespaces, resources, revision, statistics
     search/                  Ranking engine, header search box, full results page with filters
     symbols/                 Reference pages: member tables, method pages, inheritance, clickable types
+    transactions/            Transaction Reference: client, search entries, landing, list, detail and table pages
   services/documentation/    Dataset client, symbol directory, GitHub source links (no React)
   hooks/                     Dataset context, resource loading, theme
   config/                    Site settings and route helpers
@@ -46,6 +48,8 @@ tests/
   e2e/                       Playwright tests against the full generated dataset
   setup/                     jsdom test setup
 developer-notes/             Hand-written developer notes and code examples (see developer-notes/README.md)
+transaction-reference/       Transaction Reference data imported from xrpl.org (see transaction-reference/README.md)
+scripts/transaction-reference/ Import and validation of the Transaction Reference (`npm run txref:import`, `txref:validate`)
 scripts/start-local.sh       One-command local start (`npm start`)
 scripts/deployment/          Production server (`npm run serve`) and manual Railway deployment (`npm run deploy:railway`)
 railpack.json                Railway build settings: Node 22 and the production server start command
@@ -164,6 +168,7 @@ public/data/current.json ──► manifest.json ──► navigation.json + sea
 - `/` is the overview page, and `/symbols/<path>` is a symbol page using the published path. Unknown routes get a not-found page, and the production server answers them with HTTP 404 (see [Search engine indexing](#search-engine-indexing)).
 - Symbol paths are read from `location.pathname`, not from route parameters. React Router decodes parameters, which would turn an encoded `%2F` inside a segment into a path separator. The raw pathname keeps the published encoding exactly.
 - `/symbols/<overload set>` lists every overload, and `/symbols/<overload set>/<hash>` shows a single overload.
+- `/transactions/...` holds the Transaction Reference (see [Transaction reference](#transaction-reference)).
 - The home and symbol pages are lazy-loaded route chunks. The homepage lists symbols by qualified name from `src/config/site.js` (`ARCHITECTURE_SYMBOLS`, `ESSENTIAL_TYPES`, `FEATURED_NAMESPACES`). Each row shows only the Developer Notes `purpose`, loaded through `useDeveloperNotes`, or an "Add notes" link to the symbol page; it never shows Doxygen briefs. `tests/integration/homepage-symbols.test.js` checks that every listed name exists in the published dataset. `ScrollRestoration` restores scroll positions on Back and Forward.
 
 ### Search
@@ -180,6 +185,8 @@ public/data/current.json ──► manifest.json ──► navigation.json + sea
 8. qualified-name substring.
 
 Ties go to types before members, then shorter names, then shorter qualified names, then alphabetical order. Queries containing `::` match qualified names. Results can be filtered by kind group and top-level namespace. Over the full dataset, each query takes a few milliseconds, so the engine runs on the main thread without a Web Worker. `tests/integration/search-quality.test.js` checks ranking for the specification's example queries and keeps queries under 50 ms.
+
+The Transaction Reference has its own engine instance (`createSearchEngine` over `transactionSearchEntriesOf()`), so C++ rankings are untouched. `grouped-search.js` runs both engines and shows the results in two groups, "C++ Reference" first and "Transaction Reference" second: up to 10 C++ suggestions in the header (or up to 5 transaction suggestions when only transactions match), and up to 100 each on the results page. When both match, the header shows the top 5 C++ and top 3 transaction suggestions so both groups are visible without scrolling; the ranking is unchanged and "See all" opens the full results. The kind filters `transactionTypes`, `commonFields`, `pseudoTransactions` and `resultCodes` select only transaction entries; C++ kind and namespace filters exclude them. When the Transaction Reference has not loaded, search shows C++ results exactly as before.
 
 The header search box follows the WAI-ARIA combobox pattern: `/` focuses it, arrow keys move through suggestions, Enter opens the selected suggestion or the full results page, and Escape closes it. `/search?q=&kind=&scope=` is a shareable results page with filters.
 
@@ -262,6 +269,19 @@ Every symbol page except namespace pages has a contribution button (`src/feature
   - For those, the full body is copied to the clipboard first, then GitHub opens with a short body asking the contributor to paste.
   - If copying fails, GitHub isn't opened. The full text is shown read-only to copy by hand, with a link to the issue form.
 - **Trust.** Contributed text is only ever placed in form controls and the issue URL, never rendered. Everything is reviewed on GitHub before anyone adds it to `developer-notes/` by hand.
+
+## Transaction reference
+
+A separate reference to XRPL transactions at `/transactions`, built from `transaction-reference/` (see `transaction-reference/README.md`). It is not part of the C++ dataset. Transaction types are JSON objects, not C++ symbols, so the Doxygen pipeline and `public/data/` are untouched.
+
+- **Categories.** Transaction types (79), common fields (18), pseudo-transactions (3) and result codes (156), as documented in xrpl-dev-portal at the commit in `source.json`. rippled 3.5.0 also defines four transaction types that xrpl.org does not document; they are not included.
+- **Navigation.** The sidebar (accessible name "Reference navigation") shows a "Transaction Reference" tree below the namespace tree, in the same scroll area. `TransactionReferenceTree` reuses the namespace tree's styles and expansion helper. Its four categories (and the six result-code prefixes) are collapsed by default; the category, and the prefix, of the current page open automatically and stay open. The current entry is highlighted and scrolled into view inside the sidebar. Field and result-code entries link to their anchors, and the mobile drawer closes on anchor changes as well as page changes. If the Transaction Reference cannot load, the section is left out.
+- **Routes.** `/transactions`, `/transactions/types`, `/transactions/types/<Name>`, `/transactions/pseudo-transactions`, `/transactions/pseudo-transactions/<Name>`, `/transactions/common-fields` (anchor per field) and `/transactions/result-codes` (anchor per category and code). `transactionReferenceRoutes()` in `src/config/routes.js` lists them for the sitemap and the server.
+- **Build.** `scripts/build/transaction-reference-files.js` validates the data and emits static JSON under `reference-data/transactions/`: `index.json` (everything except the examples), one file per transaction and pseudo-transaction, and the MIT License notice. The dev server serves the same files. Nothing is fetched from xrpl.org at runtime.
+- **Loading.** `main.jsx` creates `createTransactionReferenceClient()` and starts loading `index.json` at startup, beside the dataset; it does not block the app. Pages load as one lazy route chunk. Detail pages fetch their own entry file.
+- **Pages.** JSON examples are shown exactly as stored, in the existing `CodeBlock`, never reserialized. Normalization records are not shown. Each page links to its official xrpl.org page; the source, copyright and MIT License attribution appear once, on the landing page. A transaction's C++ link is resolved through the dataset directory and shown as plain code if the symbol is missing. Amendment requirements are shown without claiming they are enabled on any network.
+- **SEO.** Each page has a title, description and canonical URL. The 87 URLs are appended to `sitemap.xml` after the C++ URLs. The production server reads `reference-data/transactions/index.json` at startup and answers unknown `/transactions` paths with 404.
+- **Tests.** `scripts/transaction-reference/*.test.js` (normalization, validation), `scripts/build/transaction-reference-files.test.js`, `tests/integration/transaction-reference.test.js` (counts, rippled cross-check, routes, sitemap, grouped search), `src/app/TransactionReferencePages.test.jsx` and `tests/e2e/transaction-reference.spec.js` (pages, links, search, sitemap, 404s, axe).
 
 ## Search engine indexing
 

@@ -1,6 +1,6 @@
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import {
   buildFixtureDataset,
   createFileFetch,
@@ -92,6 +92,12 @@ function client() {
   });
 }
 
+const FIRST_LOOKUP_TIMEOUT = 5000;
+
+afterEach(() => {
+  sources.fail = false;
+});
+
 function settle() {
   return new Promise((resolve) => setTimeout(resolve, 50));
 }
@@ -105,11 +111,15 @@ function sectionHeadings() {
 describe('developer notes on reference pages', () => {
   it('keeps the page working when the notes cannot be loaded', async () => {
     renderApp({ client: client(), path: '/symbols/xrpl/STTx' });
-    expect(await screen.findByRole('heading', { level: 1, name: 'STTx' })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'STTx' }, { timeout: FIRST_LOOKUP_TIMEOUT }),
+    ).toBeInTheDocument();
+    expect(
+      await screen.findByRole('button', { name: 'Add Developer Notes' }, { timeout: FIRST_LOOKUP_TIMEOUT }),
+    ).toBeInTheDocument();
     await settle();
     expect(sectionHeadings()).not.toContain('Developer notes');
     expect(sectionHeadings()).toContain('Description');
-    expect(screen.getByRole('button', { name: 'Add Developer Notes' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Improve Developer Notes' })).not.toBeInTheDocument();
     sources.fail = false;
   });

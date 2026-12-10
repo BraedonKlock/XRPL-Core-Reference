@@ -1,0 +1,167 @@
+{
+  "docUrl": "https://xrpl.org/docs/references/protocol/transactions/common-fields",
+  "entries": [
+    {
+      "name": "Account",
+      "jsonType": "String - Address",
+      "internalType": "AccountID",
+      "requirement": "required",
+      "requirementLabel": "Yes",
+      "description": "The account that sent the transaction.",
+      "docUrl": "https://xrpl.org/docs/references/protocol/transactions/common-fields"
+    },
+    {
+      "name": "TransactionType",
+      "jsonType": "String",
+      "internalType": "UInt16",
+      "requirement": "required",
+      "requirementLabel": "Yes",
+      "description": "The type of transaction, such as Payment, OfferCreate or TrustSet.",
+      "docUrl": "https://xrpl.org/docs/references/protocol/transactions/common-fields"
+    },
+    {
+      "name": "Fee",
+      "jsonType": "String - Number",
+      "internalType": "Amount",
+      "requirement": "required",
+      "requirementLabel": "Yes; auto-fillable",
+      "description": "The transaction cost: an integer amount of XRP, in drops, that is destroyed to send the transaction. Some transaction types have higher minimums.",
+      "docUrl": "https://xrpl.org/docs/references/protocol/transactions/common-fields"
+    },
+    {
+      "name": "Sequence",
+      "jsonType": "Number",
+      "internalType": "UInt32",
+      "requirement": "required",
+      "requirementLabel": "Yes; auto-fillable",
+      "description": "The sender's sequence number. It must be exactly one more than the sender's previous transaction, or 0 when the transaction uses a Ticket.",
+      "docUrl": "https://xrpl.org/docs/references/protocol/transactions/common-fields"
+    },
+    {
+      "name": "AccountTxnID",
+      "jsonType": "String - Hash",
+      "internalType": "UInt256",
+      "requirement": "optional",
+      "requirementLabel": "No",
+      "description": "The hash of another transaction. The transaction is only valid if the sender's previous transaction matches this hash.",
+      "docUrl": "https://xrpl.org/docs/references/protocol/transactions/common-fields#accounttxnid"
+    },
+    {
+      "name": "Delegate",
+      "jsonType": "String - Address",
+      "internalType": "AccountID",
+      "requirement": "optional",
+      "requirementLabel": "No",
+      "description": "A delegate account that sends the transaction on behalf of Account.",
+      "docUrl": "https://xrpl.org/docs/references/protocol/transactions/common-fields#delegate"
+    },
+    {
+      "name": "Flags",
+      "jsonType": "Number",
+      "internalType": "UInt32",
+      "requirement": "optional",
+      "requirementLabel": "No",
+      "description": "Bit-flags for the transaction.",
+      "docUrl": "https://xrpl.org/docs/references/protocol/transactions/common-fields#flags-field"
+    },
+    {
+      "name": "LastLedgerSequence",
+      "jsonType": "Number",
+      "internalType": "UInt32",
+      "requirement": "optional",
+      "requirementLabel": "No; auto-fillable",
+      "description": "The highest ledger index this transaction can appear in, which puts a strict limit on how long it can wait to be validated or rejected.",
+      "docUrl": "https://xrpl.org/docs/references/protocol/transactions/common-fields"
+    },
+    {
+      "name": "Memos",
+      "jsonType": "Array of Objects",
+      "internalType": "Array",
+      "requirement": "optional",
+      "requirementLabel": "No",
+      "description": "Arbitrary extra information attached to the transaction.",
+      "docUrl": "https://xrpl.org/docs/references/protocol/transactions/common-fields#memos-field"
+    },
+    {
+      "name": "NetworkID",
+      "jsonType": "Number",
+      "internalType": "UInt32",
+      "requirement": "conditional",
+      "requirementLabel": "Network-specific",
+      "description": "The network ID of the chain the transaction is intended for. It must be omitted on Mainnet and some test networks, and is required on chains whose network ID is 1025 or higher.",
+      "docUrl": "https://xrpl.org/docs/references/protocol/transactions/common-fields#networkid-field"
+    },
+    {
+      "name": "Signers",
+      "jsonType": "Array",
+      "internalType": "Array",
+      "requirement": "optional",
+      "requirementLabel": "No",
+      "description": "The signatures of a multi-signed transaction.",
+      "docUrl": "https://xrpl.org/docs/references/protocol/transactions/common-fields#signers-field"
+    },
+    {
+      "name": "Sponsor",
+      "jsonType": "String - Address",
+      "internalType": "AccountID",
+      "requirement": "optional",
+      "requirementLabel": "No",
+      "description": "The address of the sponsoring account.",
+      "docUrl": "https://xrpl.org/docs/references/protocol/transactions/common-fields"
+    },
+    {
+      "name": "SponsorFlags",
+      "jsonType": "Number",
+      "internalType": "UInt32",
+      "requirement": "optional",
+      "requirementLabel": "No",
+      "description": "Flags that set the type of sponsorship. If the field is present, at least one flag must be set.",
+      "docUrl": "https://xrpl.org/docs/references/protocol/transactions/common-fields#sponsorflags-field"
+    },
+    {
+      "name": "SponsorSignature",
+      "jsonType": "Object",
+      "internalType": "Object",
+      "requirement": "optional",
+      "requirementLabel": "No",
+      "description": "The signing information for the sponsorship.",
+      "docUrl": "https://xrpl.org/docs/references/protocol/transactions/common-fields#sponsorsignature-field"
+    },
+    {
+      "name": "SourceTag",
+      "jsonType": "Number",
+      "internalType": "UInt32",
+      "requirement": "optional",
+      "requirementLabel": "No",
+      "description": "An arbitrary integer that identifies the reason for the payment, or a sender on whose behalf the transaction is made.",
+      "docUrl": "https://xrpl.org/docs/references/protocol/transactions/common-fields"
+    },
+    {
+      "name": "SigningPubKey",
+      "jsonType": "String - Hexadecimal",
+      "internalType": "Blob",
+      "requirement": "automatic",
+      "requirementLabel": "Automatically added when signing",
+      "description": "The public key matching the private key that signed the transaction. An empty string means the transaction is multi-signed with the Signers field.",
+      "docUrl": "https://xrpl.org/docs/references/protocol/transactions/common-fields"
+    },
+    {
+      "name": "TicketSequence",
+      "jsonType": "Number",
+      "internalType": "UInt32",
+      "requirement": "optional",
+      "requirementLabel": "No",
+      "description": "The sequence number of a Ticket to use instead of a Sequence number. When present, Sequence must be 0. It cannot be combined with AccountTxnID.",
+      "docUrl": "https://xrpl.org/docs/references/protocol/transactions/common-fields"
+    },
+    {
+      "name": "TxnSignature",
+      "jsonType": "String - Hexadecimal",
+      "internalType": "Blob",
+      "requirement": "automatic",
+      "requirementLabel": "Automatically added when signing",
+      "description": "The signature that proves the transaction comes from the account it claims to come from.",
+      "docUrl": "https://xrpl.org/docs/references/protocol/transactions/common-fields"
+    }
+  ]
+}

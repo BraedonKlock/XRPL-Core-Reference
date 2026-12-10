@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import styles from './Sidebar.module.css';
 
-export function Sidebar({ id, toggleId, isOpen, onClose, children }) {
+export function Sidebar({ id, toggleId, isOpen, onClose, transactionNavigation, children }) {
   const sidebarReference = useRef(null);
 
   useEffect(() => {
@@ -26,12 +26,18 @@ export function Sidebar({ id, toggleId, isOpen, onClose, children }) {
         ref={sidebarReference}
         tabIndex={-1}
         className={`${styles.sidebar} ${isOpen ? styles.open : ''}`}
-        aria-label="Symbol navigation"
+        aria-label="Reference navigation"
       >
         <div className={styles.heading}>Namespaces</div>
-        <nav className={styles.scroller} aria-label="Namespaces and classes">
-          {children}
-        </nav>
+        <div className={styles.scroller}>
+          <nav aria-label="Namespaces and classes">{children}</nav>
+          {transactionNavigation ? (
+            <nav aria-label="Transaction reference">
+              <div className={`${styles.heading} ${styles.sectionHeading}`}>Transaction Reference</div>
+              {transactionNavigation}
+            </nav>
+          ) : null}
+        </div>
       </aside>
       <button
         type="button"

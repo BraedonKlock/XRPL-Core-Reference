@@ -1,0 +1,979 @@
+{
+  "docUrl": "https://xrpl.org/docs/references/protocol/transactions/transaction-results",
+  "categories": [
+    {
+      "prefix": "tes",
+      "title": "Success",
+      "description": "tesSUCCESS is the only code that means a transaction succeeded. It does not always mean the transaction did what you expected; for example, an OfferCancel can succeed even when there is no offer to cancel.",
+      "docUrl": "https://xrpl.org/docs/references/protocol/transactions/transaction-results/tes-success"
+    },
+    {
+      "prefix": "tec",
+      "title": "Claimed cost",
+      "description": "The transaction did not succeed, but it was applied to a ledger to charge the transaction cost. It destroys the XRP paid as the cost, consumes a sequence number and may have other side effects. Check the metadata to see what it did.",
+      "docUrl": "https://xrpl.org/docs/references/protocol/transactions/transaction-results/tec-codes"
+    },
+    {
+      "prefix": "tem",
+      "title": "Malformed",
+      "description": "The transaction is malformed and cannot succeed under the protocol. It is not applied to a ledger. The result is final unless the rules change, for example when an amendment is enabled.",
+      "docUrl": "https://xrpl.org/docs/references/protocol/transactions/transaction-results/tem-codes"
+    },
+    {
+      "prefix": "tef",
+      "title": "Failure",
+      "description": "The transaction failed and was not included in a ledger, and typically it can no longer succeed in any future ledger. It cannot change the ledger state.",
+      "docUrl": "https://xrpl.org/docs/references/protocol/transactions/transaction-results/tef-codes"
+    },
+    {
+      "prefix": "ter",
+      "title": "Retry",
+      "description": "The transaction has not been applied yet and is usually retried automatically by the server. It could succeed later, for example after another transaction applies first.",
+      "docUrl": "https://xrpl.org/docs/references/protocol/transactions/transaction-results/ter-codes"
+    },
+    {
+      "prefix": "tel",
+      "title": "Local error",
+      "description": "The local server could not process the transaction, but another server with a different configuration or load might. The transaction is not applied to a ledger, though the server may cache it and retry.",
+      "docUrl": "https://xrpl.org/docs/references/protocol/transactions/transaction-results/tel-codes"
+    }
+  ],
+  "entries": [
+    {
+      "code": "tesSUCCESS",
+      "category": "tes",
+      "description": "The transaction was applied and forwarded to other servers. If it appears in a validated ledger, its success is final.",
+      "status": null
+    },
+    {
+      "code": "tecAMM_ACCOUNT",
+      "category": "tec",
+      "description": "The operation is not allowed on Automated Market Maker (AMM) accounts.",
+      "status": null
+    },
+    {
+      "code": "tecAMM_BALANCE",
+      "category": "tec",
+      "description": "An AMMDeposit or AMMWithdraw failed because the AMM or the user does not hold enough of a specified asset, for example when withdrawing more than the AMM holds.",
+      "status": null
+    },
+    {
+      "code": "tecAMM_EMPTY",
+      "category": "tec",
+      "description": "The AMM has no assets in its pool. In this state it can only be deleted or funded with a new deposit.",
+      "status": null
+    },
+    {
+      "code": "tecAMM_FAILED",
+      "category": "tec",
+      "description": "The AMM transaction failed. For a deposit or withdrawal, the sender may lack the assets or the requested effective price is impossible; for a bid, the account may not have enough to win or the bid exceeds its maximum.",
+      "status": null
+    },
+    {
+      "code": "tecAMM_INVALID_TOKENS",
+      "category": "tec",
+      "description": "Not enough LP Tokens, or a rounding problem, such as a deposit so small that the LP Tokens returned round down to zero.",
+      "status": null
+    },
+    {
+      "code": "tecAMM_NOT_EMPTY",
+      "category": "tec",
+      "description": "The transaction expected an AMM with empty pools, but the AMM still holds assets.",
+      "status": null
+    },
+    {
+      "code": "tecBAD_PROOF",
+      "category": "tec",
+      "description": "The cryptographic proof of a confidential MPT transaction could not be verified.",
+      "status": null
+    },
+    {
+      "code": "tecCANT_ACCEPT_OWN_NFTOKEN_OFFER",
+      "category": "tec",
+      "description": "The transaction tried to accept an NFT offer that the same account had placed.",
+      "status": null
+    },
+    {
+      "code": "tecCLAIM",
+      "category": "tec",
+      "description": "Unspecified failure; the transaction cost was destroyed.",
+      "status": null
+    },
+    {
+      "code": "tecCRYPTOCONDITION_ERROR",
+      "category": "tec",
+      "description": "An EscrowCreate or EscrowFinish contained a malformed or mismatched crypto-condition.",
+      "status": null
+    },
+    {
+      "code": "tecDIR_FULL",
+      "category": "tec",
+      "description": "The transaction tried to add an object to an account's owner directory, but the account cannot own any more objects. This is effectively impossible once the fixDirectoryLimit amendment is enabled.",
+      "status": null
+    },
+    {
+      "code": "tecDUPLICATE",
+      "category": "tec",
+      "description": "The transaction tried to create an object, such as a deposit preauthorization, that already exists.",
+      "status": null
+    },
+    {
+      "code": "tecDST_TAG_NEEDED",
+      "category": "tec",
+      "description": "The Payment omitted a destination tag, but the destination account requires one (lsfRequireDestTag).",
+      "status": null
+    },
+    {
+      "code": "tecEMPTY_DID",
+      "category": "tec",
+      "description": "The transaction tried to create a DID with no contents.",
+      "status": null
+    },
+    {
+      "code": "tecEXPIRED",
+      "category": "tec",
+      "description": "The transaction tried to create an object, such as an Offer or a Check, whose Expiration time has already passed.",
+      "status": null
+    },
+    {
+      "code": "tecFAILED_PROCESSING",
+      "category": "tec",
+      "description": "An unspecified error occurred while processing the transaction.",
+      "status": null
+    },
+    {
+      "code": "tecFROZEN",
+      "category": "tec",
+      "description": "The OfferCreate failed because one or both of its assets are globally frozen.",
+      "status": null
+    },
+    {
+      "code": "tecHAS_OBLIGATIONS",
+      "category": "tec",
+      "description": "The AccountDelete failed because the account owns objects that cannot be deleted.",
+      "status": null
+    },
+    {
+      "code": "tecINSUF_RESERVE_LINE",
+      "category": "tec",
+      "description": "The sender does not have enough XRP to create a new trust line, in the case where the counterparty already has a non-default trust line to the sender for the same currency.",
+      "status": null
+    },
+    {
+      "code": "tecINSUF_RESERVE_OFFER",
+      "category": "tec",
+      "description": "The sender does not have enough XRP to create a new Offer.",
+      "status": null
+    },
+    {
+      "code": "tecINSUFF_FEE",
+      "category": "tec",
+      "description": "The sender cannot pay the transaction cost it specified, so all of its XRP is destroyed. This only happens if the balance dropped after the transaction was distributed for consensus; otherwise the result is terINSUF_FEE_B.",
+      "status": null
+    },
+    {
+      "code": "tecINSUFFICIENT_FUNDS",
+      "category": "tec",
+      "description": "One of the accounts involved does not hold enough of a necessary asset.",
+      "status": null
+    },
+    {
+      "code": "tecINSUFFICIENT_PAYMENT",
+      "category": "tec",
+      "description": "The amount is not enough to pay all the fees involved, for example an NFT buy amount that cannot cover both the broker fee and the sell amount.",
+      "status": null
+    },
+    {
+      "code": "tecINSUFFICIENT_RESERVE",
+      "category": "tec",
+      "description": "The transaction would raise the sender's reserve requirement above its balance. SignerListSet, PaymentChannelCreate, PaymentChannelFund and EscrowCreate can return it.",
+      "status": null
+    },
+    {
+      "code": "tecINTERNAL",
+      "category": "tec",
+      "description": "Unspecified internal error, with the transaction cost applied. It should not normally be returned.",
+      "status": null
+    },
+    {
+      "code": "tecINVALID_UPDATE_TIME",
+      "category": "tec",
+      "description": "The OracleSet LastUpdateTime is invalid: more than 300 seconds from the ledger close time, or not later than the oracle's previous update.",
+      "status": null
+    },
+    {
+      "code": "tecINVARIANT_FAILED",
+      "category": "tec",
+      "description": "An invariant check failed while executing the transaction.",
+      "status": null
+    },
+    {
+      "code": "tecKILLED",
+      "category": "tec",
+      "description": "The OfferCreate used tfFillOrKill and could not be filled, so it was killed.",
+      "status": null
+    },
+    {
+      "code": "tecLOCKED",
+      "category": "tec",
+      "description": "The Multi-Purpose Token is locked, either for the whole issuance or for one holder. Payments directly to or from the issuer are still allowed.",
+      "status": null
+    },
+    {
+      "code": "tecMAX_SEQUENCE_REACHED",
+      "category": "tec",
+      "description": "A sequence number field, such as MintedNFTokens, is already at its maximum.",
+      "status": null
+    },
+    {
+      "code": "tecNEED_MASTER_KEY",
+      "category": "tec",
+      "description": "The change requires the master key, for example disabling the master key or giving up the ability to freeze balances.",
+      "status": null
+    },
+    {
+      "code": "tecNFTOKEN_BUY_SELL_MISMATCH",
+      "category": "tec",
+      "description": "The NFTokenAcceptOffer tried to match incompatible buy and sell offers.",
+      "status": null
+    },
+    {
+      "code": "tecNFTOKEN_OFFER_TYPE_MISMATCH",
+      "category": "tec",
+      "description": "An offer in the transaction is the wrong type, for example a buy offer in the NFTokenSellOffer field.",
+      "status": null
+    },
+    {
+      "code": "tecNO_ALTERNATIVE_KEY",
+      "category": "tec",
+      "description": "The transaction would remove the account's only way to authorize transactions, by removing the regular key, deleting the signer list or disabling the master key.",
+      "status": null
+    },
+    {
+      "code": "tecNO_AUTH",
+      "category": "tec",
+      "description": "The transaction needs to add a balance to an unauthorized trust line with an issuer that requires authorization (lsfRequireAuth). If the trust line does not exist, the result is tecNO_LINE.",
+      "status": null
+    },
+    {
+      "code": "tecNO_DST",
+      "category": "tec",
+      "description": "The receiving account does not exist. It could be created by sending it enough XRP.",
+      "status": null
+    },
+    {
+      "code": "tecNO_DST_INSUF_XRP",
+      "category": "tec",
+      "description": "The receiving account does not exist, and the transaction does not send enough XRP to create it.",
+      "status": null
+    },
+    {
+      "code": "tecNO_ENTRY",
+      "category": "tec",
+      "description": "The ledger entry the transaction operates on, such as a Check, payment channel or deposit preauthorization, does not exist. It may already be deleted, or an ID field may be wrong.",
+      "status": null
+    },
+    {
+      "code": "tecNO_ISSUER",
+      "category": "tec",
+      "description": "The account in the issuer field of a currency amount does not exist.",
+      "status": null
+    },
+    {
+      "code": "tecNO_LINE",
+      "category": "tec",
+      "description": "The OfferCreate's TakerPays asset comes from an issuer that requires authorization, and the offering account has no trust line for it. If the trust line exists but is unauthorized, the result is tecNO_AUTH.",
+      "status": null
+    },
+    {
+      "code": "tecNO_LINE_INSUF_RESERVE",
+      "category": "tec",
+      "description": "The sender does not have enough XRP to create a new trust line, in the case where the counterparty has no trust line to the sender for the same currency.",
+      "status": null
+    },
+    {
+      "code": "tecNO_LINE_REDUNDANT",
+      "category": "tec",
+      "description": "The transaction tried to set a trust line to its default state, but the trust line did not exist.",
+      "status": null
+    },
+    {
+      "code": "tecNO_PERMISSION",
+      "category": "tec",
+      "description": "The sender is not permitted to do this, for example finishing an escrow too early, funding someone else's payment channel, or paying an account that has Deposit Authorization enabled.",
+      "status": null
+    },
+    {
+      "code": "tecNO_REGULAR_KEY",
+      "category": "tec",
+      "description": "The AccountSet tried to disable the master key, but the account has no other way to authorize transactions. When multi-signing is enabled, tecNO_ALTERNATIVE_KEY is used instead.",
+      "status": null
+    },
+    {
+      "code": "tecNO_SPONSOR_PERMISSION",
+      "category": "tec",
+      "description": "A fee or reserve sponsor has not authorized the transaction, or the transaction's use of sponsorship is not allowed.",
+      "status": null
+    },
+    {
+      "code": "tecNO_SUITABLE_NFTOKEN_PAGE",
+      "category": "tec",
+      "description": "The account receiving an NFT has no directory page that can hold it. This is rare.",
+      "status": null
+    },
+    {
+      "code": "tecNO_TARGET",
+      "category": "tec",
+      "description": "The referenced Escrow or payment channel does not exist, or the destination has asfDisallowXRP set and cannot receive this PaymentChannelCreate or EscrowCreate.",
+      "status": null
+    },
+    {
+      "code": "tecOBJECT_NOT_FOUND",
+      "category": "tec",
+      "description": "A secondary ledger entry needed by the transaction, such as an NFT offer, does not exist. A missing primary entry returns tecNO_ENTRY instead.",
+      "status": null
+    },
+    {
+      "code": "tecOVERSIZE",
+      "category": "tec",
+      "description": "Applying the transaction produced too much metadata, so it could not be processed.",
+      "status": null
+    },
+    {
+      "code": "tecOWNERS",
+      "category": "tec",
+      "description": "The sender already owns objects in the ledger, which this transaction does not allow; for example, enabling lsfRequireAuth with existing trust lines or offers.",
+      "status": null
+    },
+    {
+      "code": "tecPATH_DRY",
+      "category": "tec",
+      "description": "The paths did not have enough liquidity to send anything, often because of missing trust lines, rippling settings or market liquidity.",
+      "status": null
+    },
+    {
+      "code": "tecPATH_PARTIAL",
+      "category": "tec",
+      "description": "The paths did not have enough liquidity to send the full amount.",
+      "status": null
+    },
+    {
+      "code": "tecPRECISION_LOSS",
+      "category": "tec",
+      "description": "Two amounts could not be combined precisely, for example a vault deposit too small to convert into any shares.",
+      "status": null
+    },
+    {
+      "code": "tecPSEUDO_ACCOUNT",
+      "category": "tec",
+      "description": "A pseudo-account cannot be used in this role, such as a delegate or a sponsor.",
+      "status": null
+    },
+    {
+      "code": "tecTOO_SOON",
+      "category": "tec",
+      "description": "The AccountDelete failed because the account's Sequence is too high: the current ledger index must be at least 256 higher.",
+      "status": null
+    },
+    {
+      "code": "tecUNFUNDED",
+      "category": "tec",
+      "description": "The account does not hold enough XRP to pay the amount and also meet the additional reserve the transaction needs.",
+      "status": null
+    },
+    {
+      "code": "tecUNFUNDED_ADD",
+      "category": "tec",
+      "description": "Deprecated.",
+      "status": "deprecated"
+    },
+    {
+      "code": "tecUNFUNDED_AMM",
+      "category": "tec",
+      "description": "The AMMCreate failed because the sender does not have enough of the assets to fund it.",
+      "status": null
+    },
+    {
+      "code": "tecUNFUNDED_PAYMENT",
+      "category": "tec",
+      "description": "The sender is trying to send more XRP than it holds, not counting the reserve.",
+      "status": null
+    },
+    {
+      "code": "tecUNFUNDED_OFFER",
+      "category": "tec",
+      "description": "The OfferCreate failed because the account holds none of the TakerGets currency.",
+      "status": null
+    },
+    {
+      "code": "temBAD_AMM_TOKENS",
+      "category": "tem",
+      "description": "The transaction specified an asset incorrectly, for example an issuer that does not match the AMM's pool, or the same asset twice.",
+      "status": null
+    },
+    {
+      "code": "temBAD_AMOUNT",
+      "category": "tem",
+      "description": "An amount, such as a Payment's Amount or SendMax, is invalid, possibly negative.",
+      "status": null
+    },
+    {
+      "code": "temBAD_AUTH_MASTER",
+      "category": "tem",
+      "description": "The signing key does not match the account's master key, and the account has no regular key.",
+      "status": null
+    },
+    {
+      "code": "temBAD_CIPHERTEXT",
+      "category": "tem",
+      "description": "A confidential Multi-Purpose Token transaction contained invalid ciphertext.",
+      "status": null
+    },
+    {
+      "code": "temBAD_CURRENCY",
+      "category": "tem",
+      "description": "A currency field is specified incorrectly.",
+      "status": null
+    },
+    {
+      "code": "temBAD_EXPIRATION",
+      "category": "tem",
+      "description": "An expiration value is malformed, or a required expiration, such as for an EscrowCreate, is missing.",
+      "status": null
+    },
+    {
+      "code": "temBAD_FEE",
+      "category": "tem",
+      "description": "The Fee is malformed, for example a non-XRP currency or a negative amount.",
+      "status": null
+    },
+    {
+      "code": "temBAD_ISSUER",
+      "category": "tem",
+      "description": "The issuer field of a currency in the transaction is malformed.",
+      "status": null
+    },
+    {
+      "code": "temBAD_LIMIT",
+      "category": "tem",
+      "description": "The TrustSet LimitAmount is malformed.",
+      "status": null
+    },
+    {
+      "code": "temBAD_NFTOKEN_TRANSFER_FEE",
+      "category": "tem",
+      "description": "The NFTokenMint TransferFee is malformed.",
+      "status": null
+    },
+    {
+      "code": "temBAD_OFFER",
+      "category": "tem",
+      "description": "The OfferCreate is invalid, for example trading XRP for XRP or offering a negative amount.",
+      "status": null
+    },
+    {
+      "code": "temBAD_PATH",
+      "category": "tem",
+      "description": "The Payment's Paths are malformed, for example an issuer for XRP.",
+      "status": null
+    },
+    {
+      "code": "temBAD_PATH_LOOP",
+      "category": "tem",
+      "description": "A Payment path is flagged as a loop, so it cannot be processed in bounded time.",
+      "status": null
+    },
+    {
+      "code": "temBAD_SEND_XRP_LIMIT",
+      "category": "tem",
+      "description": "A direct XRP-to-XRP Payment used tfLimitQuality, which does not apply without conversions.",
+      "status": null
+    },
+    {
+      "code": "temBAD_SEND_XRP_MAX",
+      "category": "tem",
+      "description": "A direct XRP-to-XRP Payment included SendMax, which is never needed when sending XRP.",
+      "status": null
+    },
+    {
+      "code": "temBAD_SEND_XRP_NO_DIRECT",
+      "category": "tem",
+      "description": "A direct XRP-to-XRP Payment used tfNoDirectRipple, although XRP-to-XRP payments are always direct.",
+      "status": null
+    },
+    {
+      "code": "temBAD_SEND_XRP_PARTIAL",
+      "category": "tem",
+      "description": "A direct XRP-to-XRP Payment used tfPartialPayment, although such payments always deliver the full amount.",
+      "status": null
+    },
+    {
+      "code": "temBAD_SEND_XRP_PATHS",
+      "category": "tem",
+      "description": "A Payment sending XRP included Paths, although XRP-to-XRP payments are always direct.",
+      "status": null
+    },
+    {
+      "code": "temBAD_SEQUENCE",
+      "category": "tem",
+      "description": "The transaction references a sequence number higher than its own Sequence, such as cancelling an offer placed after it.",
+      "status": null
+    },
+    {
+      "code": "temBAD_SIGNATURE",
+      "category": "tem",
+      "description": "The signature is missing or malformed. A well-formed but unauthorized signature gives tecNO_PERMISSION.",
+      "status": null
+    },
+    {
+      "code": "temBAD_SRC_ACCOUNT",
+      "category": "tem",
+      "description": "The sending Account is not a well-formed address.",
+      "status": null
+    },
+    {
+      "code": "temBAD_TRANSFER_RATE",
+      "category": "tem",
+      "description": "The AccountSet TransferRate is malformed or out of range.",
+      "status": null
+    },
+    {
+      "code": "temCANNOT_PREAUTH_SELF",
+      "category": "tem",
+      "description": "A DepositPreauth tried to preauthorize its own sender.",
+      "status": null
+    },
+    {
+      "code": "temDST_IS_SRC",
+      "category": "tem",
+      "description": "The destination is the sending account, including a trust line to oneself or a payment channel to oneself.",
+      "status": null
+    },
+    {
+      "code": "temDST_NEEDED",
+      "category": "tem",
+      "description": "A required destination is missing, such as a Payment's Destination or the issuer of a TrustSet's LimitAmount.",
+      "status": null
+    },
+    {
+      "code": "temINVALID",
+      "category": "tem",
+      "description": "The transaction is otherwise invalid, for example a malformed transaction ID or signature.",
+      "status": null
+    },
+    {
+      "code": "temINVALID_COUNT",
+      "category": "tem",
+      "description": "The TicketCount field specifies an invalid number of Tickets.",
+      "status": null
+    },
+    {
+      "code": "temINVALID_FLAG",
+      "category": "tem",
+      "description": "The transaction uses a flag that does not exist, or a contradictory combination of flags.",
+      "status": null
+    },
+    {
+      "code": "temMALFORMED",
+      "category": "tem",
+      "description": "Unspecified problem with the transaction's format.",
+      "status": null
+    },
+    {
+      "code": "temREDUNDANT",
+      "category": "tem",
+      "description": "The transaction would do nothing, for example a payment to the sender itself or an offer to trade a currency for itself.",
+      "status": null
+    },
+    {
+      "code": "temREDUNDANT_SEND_MAX",
+      "category": "tem",
+      "description": "Removed in rippled 0.28.0.",
+      "status": "removed"
+    },
+    {
+      "code": "temRIPPLE_EMPTY",
+      "category": "tem",
+      "description": "The Payment has an empty Paths field, but paths are needed to complete it.",
+      "status": null
+    },
+    {
+      "code": "temSEQ_AND_TICKET",
+      "category": "tem",
+      "description": "The transaction has both a TicketSequence and a non-zero Sequence.",
+      "status": null
+    },
+    {
+      "code": "temBAD_WEIGHT",
+      "category": "tem",
+      "description": "A SignerListSet includes an invalid SignerWeight, such as zero or a negative value.",
+      "status": null
+    },
+    {
+      "code": "temBAD_SIGNER",
+      "category": "tem",
+      "description": "A SignerListSet includes an invalid signer, such as a duplicate entry or the list's owner.",
+      "status": null
+    },
+    {
+      "code": "temBAD_QUORUM",
+      "category": "tem",
+      "description": "A SignerListSet's SignerQuorum is greater than the sum of the signer weights.",
+      "status": null
+    },
+    {
+      "code": "temUNCERTAIN",
+      "category": "tem",
+      "description": "Used internally only; it should never be returned.",
+      "status": "internal"
+    },
+    {
+      "code": "temUNKNOWN",
+      "category": "tem",
+      "description": "Used internally only; it should never be returned.",
+      "status": "internal"
+    },
+    {
+      "code": "temDISABLED",
+      "category": "tem",
+      "description": "The transaction needs logic that is disabled, typically an amendment that is not enabled in the current ledger.",
+      "status": null
+    },
+    {
+      "code": "tefALREADY",
+      "category": "tef",
+      "description": "The exact same transaction has already been applied.",
+      "status": null
+    },
+    {
+      "code": "tefBAD_ADD_AUTH",
+      "category": "tef",
+      "description": "Deprecated.",
+      "status": "deprecated"
+    },
+    {
+      "code": "tefBAD_AUTH",
+      "category": "tef",
+      "description": "The signing key is not authorized for this account. It could be, if it were set as the account's regular key.",
+      "status": null
+    },
+    {
+      "code": "tefBAD_AUTH_MASTER",
+      "category": "tef",
+      "description": "The single signature does not match the master key, and the address has no regular key.",
+      "status": null
+    },
+    {
+      "code": "tefBAD_LEDGER",
+      "category": "tef",
+      "description": "The ledger was found in an unexpected state while processing the transaction.",
+      "status": null
+    },
+    {
+      "code": "tefBAD_PATH_COUNT",
+      "category": "tef",
+      "description": "A Payment inside a Batch specified too many paths.",
+      "status": null
+    },
+    {
+      "code": "tefBAD_QUORUM",
+      "category": "tef",
+      "description": "The multi-signature weights do not reach the quorum.",
+      "status": null
+    },
+    {
+      "code": "tefBAD_SIGNATURE",
+      "category": "tef",
+      "description": "A multi-signature includes a signer that is not on the sending account's signer list.",
+      "status": null
+    },
+    {
+      "code": "tefCREATED",
+      "category": "tef",
+      "description": "Deprecated.",
+      "status": "deprecated"
+    },
+    {
+      "code": "tefEXCEPTION",
+      "category": "tef",
+      "description": "The server entered an unexpected state while processing the transaction, possibly because of grossly malformed input.",
+      "status": null
+    },
+    {
+      "code": "tefFAILURE",
+      "category": "tef",
+      "description": "Unspecified failure applying the transaction.",
+      "status": null
+    },
+    {
+      "code": "tefINTERNAL",
+      "category": "tef",
+      "description": "The server entered an unexpected state while applying the transaction.",
+      "status": null
+    },
+    {
+      "code": "tefINVARIANT_FAILED",
+      "category": "tef",
+      "description": "An invariant check failed while claiming the transaction cost.",
+      "status": null
+    },
+    {
+      "code": "tefMASTER_DISABLED",
+      "category": "tef",
+      "description": "The transaction was signed with the master key, but the account has lsfDisableMaster set.",
+      "status": null
+    },
+    {
+      "code": "tefMAX_LEDGER",
+      "category": "tef",
+      "description": "The current ledger index is already higher than the transaction's LastLedgerSequence.",
+      "status": null
+    },
+    {
+      "code": "tefNFTOKEN_IS_NOT_TRANSFERABLE",
+      "category": "tef",
+      "description": "The NFT is not transferable, and the transfer is not to or from its issuer.",
+      "status": null
+    },
+    {
+      "code": "tefNO_AUTH_REQUIRED",
+      "category": "tef",
+      "description": "A TrustSet tried to authorize a trust line, but the account does not require authorization (lsfRequireAuth).",
+      "status": null
+    },
+    {
+      "code": "tefNO_DST_PARTIAL",
+      "category": "tef",
+      "description": "A partial Payment that would fund a new account is not allowed inside a Batch.",
+      "status": null
+    },
+    {
+      "code": "tefNO_TICKET",
+      "category": "tef",
+      "description": "The TicketSequence does not exist and can never be created, because it is below the sender's current sequence number.",
+      "status": null
+    },
+    {
+      "code": "tefNOT_MULTI_SIGNING",
+      "category": "tef",
+      "description": "The transaction is multi-signed, but the sending account has no signer list.",
+      "status": null
+    },
+    {
+      "code": "tefPAST_SEQ",
+      "category": "tef",
+      "description": "The transaction's sequence number is lower than the sender's current sequence number.",
+      "status": null
+    },
+    {
+      "code": "tefTOO_BIG",
+      "category": "tef",
+      "description": "The transaction would affect too many objects, for example deleting an account that owns more than 1000 objects.",
+      "status": null
+    },
+    {
+      "code": "tefWRONG_PRIOR",
+      "category": "tef",
+      "description": "The AccountTxnID (or deprecated PreviousTxnID) does not match the account's previous transaction.",
+      "status": null
+    },
+    {
+      "code": "terFUNDS_SPENT",
+      "category": "ter",
+      "description": "Deprecated.",
+      "status": "deprecated"
+    },
+    {
+      "code": "terINSUF_FEE_B",
+      "category": "ter",
+      "description": "The sender does not have enough XRP to pay the Fee.",
+      "status": null
+    },
+    {
+      "code": "terLAST",
+      "category": "ter",
+      "description": "Used internally only; it should never be returned.",
+      "status": "internal"
+    },
+    {
+      "code": "terLOCKED",
+      "category": "ter",
+      "description": "A Multi-Purpose Token in the payment path is locked.",
+      "status": null
+    },
+    {
+      "code": "terNO_ACCOUNT",
+      "category": "ter",
+      "description": "The sending address is not funded in the ledger yet.",
+      "status": null
+    },
+    {
+      "code": "terNO_AMM",
+      "category": "ter",
+      "description": "There is currently no AMM for the asset pair the transaction specifies.",
+      "status": null
+    },
+    {
+      "code": "terNO_AUTH",
+      "category": "ter",
+      "description": "The transaction would add a currency from an issuer that requires authorization to a trust line that is not authorized.",
+      "status": null
+    },
+    {
+      "code": "terNO_LINE",
+      "category": "ter",
+      "description": "Used internally only; it should never be returned.",
+      "status": "internal"
+    },
+    {
+      "code": "terNO_DELEGATE_PERMISSION",
+      "category": "ter",
+      "description": "The Delegate is not authorized to send this transaction, or to use one of its flags or fields, on behalf of the Account.",
+      "status": null
+    },
+    {
+      "code": "terNO_PERMISSION",
+      "category": "ter",
+      "description": "The sponsored transaction does not have permission to be sponsored yet, but may succeed if retried, for example once a matching Sponsorship exists.",
+      "status": null
+    },
+    {
+      "code": "terNO_RIPPLE",
+      "category": "ter",
+      "description": "Rippling settings prevent the transaction, for example creating an AMM when a token's issuer has not enabled Default Ripple.",
+      "status": null
+    },
+    {
+      "code": "terOWNERS",
+      "category": "ter",
+      "description": "The sender's owner count is nonzero, which this transaction does not allow; for example, enabling lsfRequireAuth with existing trust lines or offers.",
+      "status": null
+    },
+    {
+      "code": "terPRE_SEQ",
+      "category": "ter",
+      "description": "The transaction's Sequence is higher than the sender's current sequence number.",
+      "status": null
+    },
+    {
+      "code": "terPRE_TICKET",
+      "category": "ter",
+      "description": "The TicketSequence does not exist yet, but another transaction could still create it.",
+      "status": null
+    },
+    {
+      "code": "terQUEUED",
+      "category": "ter",
+      "description": "The transaction met the load-scaled cost but not the open ledger cost, so it was queued for a future ledger.",
+      "status": null
+    },
+    {
+      "code": "terRETRY",
+      "category": "ter",
+      "description": "Unspecified retriable error.",
+      "status": null
+    },
+    {
+      "code": "terSUBMITTED",
+      "category": "ter",
+      "description": "The transaction has been submitted but not yet applied.",
+      "status": null
+    },
+    {
+      "code": "telBAD_DOMAIN",
+      "category": "tel",
+      "description": "A domain value, such as an AccountSet Domain, cannot be used, probably because it is too long.",
+      "status": null
+    },
+    {
+      "code": "telBAD_PATH_COUNT",
+      "category": "tel",
+      "description": "The transaction contains too many paths for the local server to process.",
+      "status": null
+    },
+    {
+      "code": "telBAD_PUBLIC_KEY",
+      "category": "tel",
+      "description": "A public key value, such as an AccountSet MessageKey, cannot be used, probably because its length is wrong.",
+      "status": null
+    },
+    {
+      "code": "telCAN_NOT_QUEUE",
+      "category": "tel",
+      "description": "The transaction did not meet the open ledger cost and did not meet the queuing restrictions, for example because the sender already has 10 queued transactions.",
+      "status": null
+    },
+    {
+      "code": "telCAN_NOT_QUEUE_BALANCE",
+      "category": "tel",
+      "description": "The transaction did not meet the open ledger cost and was not queued, because the sender's queued transactions could cost more XRP than its expected balance.",
+      "status": null
+    },
+    {
+      "code": "telCAN_NOT_QUEUE_BLOCKS",
+      "category": "tel",
+      "description": "The transaction did not meet the open ledger cost and was not queued, because replacing a queued transaction would block other queued transactions from the same sender.",
+      "status": null
+    },
+    {
+      "code": "telCAN_NOT_QUEUE_BLOCKED",
+      "category": "tel",
+      "description": "The transaction did not meet the open ledger cost and was not queued, because an earlier queued transaction from the same sender blocks it.",
+      "status": null
+    },
+    {
+      "code": "telCAN_NOT_QUEUE_FEE",
+      "category": "tel",
+      "description": "The transaction did not meet the open ledger cost and was not queued, because it does not pay enough to replace a queued transaction with the same sender and sequence.",
+      "status": null
+    },
+    {
+      "code": "telCAN_NOT_QUEUE_FULL",
+      "category": "tel",
+      "description": "The transaction did not meet the open ledger cost and was not queued, because the server's transaction queue is full.",
+      "status": null
+    },
+    {
+      "code": "telFAILED_PROCESSING",
+      "category": "tel",
+      "description": "An unspecified error occurred while processing the transaction.",
+      "status": null
+    },
+    {
+      "code": "telINSUF_FEE_P",
+      "category": "tel",
+      "description": "The Fee is below the server's current transaction cost, which depends on its load and network requirements.",
+      "status": null
+    },
+    {
+      "code": "telLOCAL_ERROR",
+      "category": "tel",
+      "description": "Unspecified local error. Another server might process the transaction successfully.",
+      "status": null
+    },
+    {
+      "code": "telNETWORK_ID_MAKES_TX_NON_CANONICAL",
+      "category": "tel",
+      "description": "The transaction includes NetworkID, but this network requires it to be omitted.",
+      "status": null
+    },
+    {
+      "code": "telNO_DST_PARTIAL",
+      "category": "tel",
+      "description": "An XRP payment that would fund a new account used tfPartialPayment, which is not allowed.",
+      "status": null
+    },
+    {
+      "code": "telREQUIRES_NETWORK_ID",
+      "category": "tel",
+      "description": "The transaction has no NetworkID, but this network requires one.",
+      "status": null
+    },
+    {
+      "code": "telWRONG_NETWORK",
+      "category": "tel",
+      "description": "The transaction's NetworkID does not match this network.",
+      "status": null
+    }
+  ]
+}

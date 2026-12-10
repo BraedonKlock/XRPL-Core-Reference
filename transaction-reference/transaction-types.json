@@ -1,0 +1,1136 @@
+{
+  "entries": [
+    {
+      "name": "AccountDelete",
+      "description": "Deletes an account and the objects it owns, if possible, and sends the account's remaining XRP to a destination account.",
+      "docUrl": "https://xrpl.org/docs/references/protocol/transactions/types/accountdelete",
+      "requiredAmendment": "DeletableAccounts",
+      "examples": [
+        {
+          "label": "Example AccountDelete JSON",
+          "json": "{\n    \"TransactionType\": \"AccountDelete\",\n    \"Account\": \"rWYkbWkCeg8dP6rXALnjgZSjjLyih5NXm\",\n    \"Destination\": \"rPT1Sjq2YGrBMTttX4GZHjKu9dyfzbpAYe\",\n    \"DestinationTag\": 13,\n    \"Fee\": \"200000\",\n    \"Sequence\": 2470665,\n    \"Flags\": 2147483648\n}",
+          "normalizations": []
+        }
+      ],
+      "cppSymbol": "xrpl::AccountDelete"
+    },
+    {
+      "name": "AccountSet",
+      "description": "Changes the settings or properties of an account.",
+      "docUrl": "https://xrpl.org/docs/references/protocol/transactions/types/accountset",
+      "requiredAmendment": null,
+      "examples": [
+        {
+          "label": "Example AccountSet JSON",
+          "json": "{\n    \"TransactionType\": \"AccountSet\",\n    \"Account\" : \"rf1BiGeXwwQoi8Z2ueFYTEXSwuJYfV2Jpn\",\n    \"Fee\": \"12\",\n    \"Sequence\": 5,\n    \"Domain\": \"6578616D706C652E636F6D\",\n    \"SetFlag\": 5,\n    \"MessageKey\": \"03AB40A0490F9B7ED8DF29D246BF2D6269820A0EE7742ACDD457BEA7C7D0931EDB\"\n}",
+          "normalizations": []
+        }
+      ],
+      "cppSymbol": "xrpl::AccountSet"
+    },
+    {
+      "name": "AMMBid",
+      "description": "Bids on an Automated Market Maker's auction slot. The winner trades against the AMM at a discounted fee until outbid or for up to 24 hours.",
+      "docUrl": "https://xrpl.org/docs/references/protocol/transactions/types/ammbid",
+      "requiredAmendment": "AMM",
+      "examples": [
+        {
+          "label": "Example AMMBid JSON",
+          "json": "{\n    \"Account\" : \"rJVUeRqDFNs2xqA7ncVE6ZoAhPUoaJJSQm\",\n    \"Asset\" : {\n        \"currency\" : \"XRP\"\n    },\n    \"Asset2\" : {\n        \"currency\" : \"TST\",\n        \"issuer\" : \"rP9jPyP5kyvFRb6ZiRghAGw5u8SGAmU4bd\"\n    },\n    \"AuthAccounts\" : [\n        {\n          \"AuthAccount\" : {\n              \"Account\" : \"rMKXGCbJ5d8LbrqthdG46q3f969MVK2Qeg\"\n          }\n        },\n        {\n          \"AuthAccount\" : {\n              \"Account\" : \"rBepJuTLFJt3WmtLXYAxSjtBWAeQxVbncv\"\n          }\n        }\n    ],\n    \"BidMax\" : {\n        \"currency\" : \"039C99CD9AB0B70B32ECDA51EAAE471625608EA2\",\n        \"issuer\" : \"rE54zDvgnghAoPopCgvtiqWNq3dU5y836S\",\n        \"value\" : \"100\"\n    },\n    \"Fee\" : \"10\",\n    \"Flags\" : 2147483648,\n    \"Sequence\" : 9,\n    \"TransactionType\" : \"AMMBid\"\n}",
+          "normalizations": []
+        }
+      ],
+      "cppSymbol": "xrpl::AMMBid"
+    },
+    {
+      "name": "AMMClawback",
+      "description": "Lets a token issuer claw back its tokens from a holder who has deposited them into an AMM pool. The issuer must have enabled trust line clawback.",
+      "docUrl": "https://xrpl.org/docs/references/protocol/transactions/types/ammclawback",
+      "requiredAmendment": "AMMClawback",
+      "examples": [
+        {
+          "label": "Example AMMClawback JSON",
+          "json": "{\n  \"TransactionType\": \"AMMClawback\",\n  \"Account\": \"rPdYxU9dNkbzC5Y2h4jLbVJ3rMRrk7WVRL\",\n  \"Holder\": \"rvYAfWj5gh67oV6fW32ZzP3Aw4Eubs59B\",\n  \"Asset\": {\n      \"currency\" : \"FOO\",\n      \"issuer\" : \"rPdYxU9dNkbzC5Y2h4jLbVJ3rMRrk7WVRL\"\n  },\n  \"Asset2\" : {\n      \"currency\" : \"BAR\",\n      \"issuer\" : \"rHtptZx1yHf6Yv43s1RWffM3XnEYv3XhRg\"\n  },\n  \"Amount\": {\n      \"currency\" : \"FOO\",\n      \"issuer\" : \"rPdYxU9dNkbzC5Y2h4jLbVJ3rMRrk7WVRL\",\n      \"value\" : \"1000\"\n  }\n}",
+          "normalizations": []
+        }
+      ],
+      "cppSymbol": "xrpl::AMMClawback"
+    },
+    {
+      "name": "AMMCreate",
+      "description": "Creates an Automated Market Maker for a pair of assets, funds it with the sender's starting balance of both assets, and issues LP Tokens to the sender.",
+      "docUrl": "https://xrpl.org/docs/references/protocol/transactions/types/ammcreate",
+      "requiredAmendment": "AMM",
+      "examples": [
+        {
+          "label": "Example AMMCreate JSON",
+          "json": "{\n  \"Account\": \"r3qNwezAqKp2FRFteiFjhC4V1at4KePFx7\",\n  \"Amount\": {\n    \"currency\": \"SKY\",\n    \"issuer\": \"rSKYachd4cqUgztsTr83mEKTAcNZG4Ez2\",\n    \"value\": \"80\"\n  },\n  \"Amount2\": \"20000000\",\n  \"Fee\": \"200000\",\n  \"Flags\": 2147483648,\n  \"LastLedgerSequence\": 99502897,\n  \"Memos\": [\n    {\n      \"Memo\": {\n        \"MemoData\": \"414D4D2063726561746520696E69746961746564207669612058506D61726B65742E636F6D\"\n      }\n    }\n  ],\n  \"Sequence\": 94041760,\n  \"SourceTag\": 20221212,\n  \"TradingFee\": 1000,\n  \"TransactionType\": \"AMMCreate\"\n}",
+          "normalizations": ["Removed a trailing comma, which JSON does not allow."]
+        }
+      ],
+      "cppSymbol": "xrpl::AMMCreate"
+    },
+    {
+      "name": "AMMDelete",
+      "description": "Deletes an empty Automated Market Maker that could not be fully deleted automatically, for example because too many trust lines had to be removed.",
+      "docUrl": "https://xrpl.org/docs/references/protocol/transactions/types/ammdelete",
+      "requiredAmendment": "AMM",
+      "examples": [
+        {
+          "label": "Example AMMDelete JSON",
+          "json": "{\n    \"Account\" : \"rJVUeRqDFNs2xqA7ncVE6ZoAhPUoaJJSQm\",\n    \"Asset\" : {\n        \"currency\" : \"XRP\"\n    },\n    \"Asset2\" : {\n        \"currency\" : \"TST\",\n        \"issuer\" : \"rP9jPyP5kyvFRb6ZiRghAGw5u8SGAmU4bd\"\n    },\n    \"Fee\" : \"10\",\n    \"Flags\" : 0,\n    \"Sequence\" : 9,\n    \"TransactionType\" : \"AMMDelete\"\n}",
+          "normalizations": []
+        }
+      ],
+      "cppSymbol": "xrpl::AMMDelete"
+    },
+    {
+      "name": "AMMDeposit",
+      "description": "Deposits one or both of an AMM's assets into its pool in exchange for the AMM's LP Tokens.",
+      "docUrl": "https://xrpl.org/docs/references/protocol/transactions/types/ammdeposit",
+      "requiredAmendment": "AMM",
+      "examples": [
+        {
+          "label": "Example AMMDeposit JSON",
+          "json": "{\n    \"Account\" : \"rJVUeRqDFNs2xqA7ncVE6ZoAhPUoaJJSQm\",\n    \"Amount\" : {\n        \"currency\" : \"TST\",\n        \"issuer\" : \"rP9jPyP5kyvFRb6ZiRghAGw5u8SGAmU4bd\",\n        \"value\" : \"2.5\"\n    },\n    \"Amount2\" : \"30000000\",\n    \"Asset\" : {\n        \"currency\" : \"TST\",\n        \"issuer\" : \"rP9jPyP5kyvFRb6ZiRghAGw5u8SGAmU4bd\"\n    },\n    \"Asset2\" : {\n        \"currency\" : \"XRP\"\n    },\n    \"Fee\" : \"10\",\n    \"Flags\" : 1048576,\n    \"Sequence\" : 7,\n    \"TransactionType\" : \"AMMDeposit\"\n}",
+          "normalizations": []
+        }
+      ],
+      "cppSymbol": "xrpl::AMMDeposit"
+    },
+    {
+      "name": "AMMVote",
+      "description": "Votes on an AMM's trading fee. Up to 8 accounts vote in proportion to the LP Tokens they hold, and each vote recalculates the fee as a weighted average.",
+      "docUrl": "https://xrpl.org/docs/references/protocol/transactions/types/ammvote",
+      "requiredAmendment": "AMM",
+      "examples": [
+        {
+          "label": "Example AMMVote JSON",
+          "json": "{\n    \"Account\" : \"rJVUeRqDFNs2xqA7ncVE6ZoAhPUoaJJSQm\",\n    \"Asset\" : {\n        \"currency\" : \"XRP\"\n    },\n    \"Asset2\" : {\n        \"currency\" : \"TST\",\n        \"issuer\" : \"rP9jPyP5kyvFRb6ZiRghAGw5u8SGAmU4bd\"\n    },\n    \"Fee\" : \"10\",\n    \"Flags\" : 2147483648,\n    \"Sequence\" : 8,\n    \"TradingFee\" : 600,\n    \"TransactionType\" : \"AMMVote\"\n}",
+          "normalizations": []
+        }
+      ],
+      "cppSymbol": "xrpl::AMMVote"
+    },
+    {
+      "name": "AMMWithdraw",
+      "description": "Returns an AMM's LP Tokens in exchange for a share of the assets in its pool.",
+      "docUrl": "https://xrpl.org/docs/references/protocol/transactions/types/ammwithdraw",
+      "requiredAmendment": "AMM",
+      "examples": [
+        {
+          "label": "Example AMMWithdraw JSON",
+          "json": "{\n    \"Account\" : \"rJVUeRqDFNs2xqA7ncVE6ZoAhPUoaJJSQm\",\n    \"Amount\" : {\n        \"currency\" : \"TST\",\n        \"issuer\" : \"rP9jPyP5kyvFRb6ZiRghAGw5u8SGAmU4bd\",\n        \"value\" : \"5\"\n    },\n    \"Amount2\" : \"50000000\",\n    \"Asset\" : {\n        \"currency\" : \"TST\",\n        \"issuer\" : \"rP9jPyP5kyvFRb6ZiRghAGw5u8SGAmU4bd\"\n    },\n    \"Asset2\" : {\n        \"currency\" : \"XRP\"\n    },\n    \"Fee\" : \"10\",\n    \"Flags\" : 1048576,\n    \"Sequence\" : 10,\n    \"TransactionType\" : \"AMMWithdraw\"\n}",
+          "normalizations": []
+        }
+      ],
+      "cppSymbol": "xrpl::AMMWithdraw"
+    },
+    {
+      "name": "Batch",
+      "description": "Submits up to eight transactions as one batch that executes atomically, in one of four modes: All or Nothing, Only One, Until Failure, or Independent.",
+      "docUrl": "https://xrpl.org/docs/references/protocol/transactions/types/batch",
+      "requiredAmendment": "BatchV1_1",
+      "examples": [
+        {
+          "label": "Single Account",
+          "json": "{\n  \"TransactionType\": \"Batch\",\n  \"Account\": \"rUserBSM7T3b6nHX3Jjua62wgX9unH8s9b\",\n  \"Flags\": 65536,\n  \"RawTransactions\": [\n    {\n      \"RawTransaction\": {\n        \"TransactionType\": \"OfferCreate\",\n        \"Flags\": 1073741824,\n        \"Account\": \"rUserBSM7T3b6nHX3Jjua62wgX9unH8s9b\",\n        \"TakerGets\": \"6000000\",\n        \"TakerPays\": {\n          \"currency\": \"GKO\",\n          \"issuer\": \"ruazs5h1qEsqpke88pcqnaseXdm6od2xc\",\n          \"value\": \"2\"\n        },\n        \"Sequence\": 4,\n        \"Fee\": \"0\",\n        \"SigningPubKey\": \"\"\n      }\n    },\n    {\n      \"RawTransaction\": {\n        \"TransactionType\": \"Payment\",\n        \"Flags\": 1073741824,\n        \"Account\": \"rUserBSM7T3b6nHX3Jjua62wgX9unH8s9b\",\n        \"Destination\": \"rDEXfrontEnd23E44wKL3S6dj9FaXv\",\n        \"Amount\": \"1000\",\n        \"Sequence\": 5,\n        \"Fee\": \"0\",\n        \"SigningPubKey\": \"\"\n      }\n    }\n  ],\n  \"Sequence\": 3,\n  \"Fee\": \"40\",\n  \"SigningPubKey\": \"022D40673B44C82DEE1DDB8B9BB53DCCE4F97B27404DB850F068DD91D685E337EA\",\n  \"TxnSignature\": \"3045022100EC5D367FAE2B461679AD446FBBE7BA260506579AF4ED5EFC3EC25F4DD1885B38022018C2327DB281743B12553C7A6DC0E45B07D3FC6983F261D7BCB474D89A0EC5B8\"\n}",
+          "normalizations": []
+        },
+        {
+          "label": "Multiple Accounts",
+          "json": "{\n  \"TransactionType\": \"Batch\",\n  \"Account\": \"rUser1fcu9RJa5W1ncAuEgLJF2oJC6\",\n  \"Flags\": 65536,\n  \"RawTransactions\": [\n    {\n      \"RawTransaction\": {\n        \"TransactionType\": \"Payment\",\n        \"Flags\": 1073741824,\n        \"Account\": \"rUser1fcu9RJa5W1ncAuEgLJF2oJC6\",\n        \"Destination\": \"rUser2fDds782Bd6eK15RDnGMtxf7m\",\n        \"Amount\": \"6000000\",\n        \"Sequence\": 5,\n        \"Fee\": \"0\",\n        \"SigningPubKey\": \"\"\n      }\n    },\n    {\n      \"RawTransaction\": {\n        \"TransactionType\": \"Payment\",\n        \"Flags\": 1073741824,\n        \"Account\": \"rUser2fDds782Bd6eK15RDnGMtxf7m\",\n        \"Destination\": \"rUser1fcu9RJa5W1ncAuEgLJF2oJC6\",\n        \"Amount\": {\n          \"currency\": \"GKO\",\n          \"issuer\": \"ruazs5h1qEsqpke88pcqnaseXdm6od2xc\",\n          \"value\": \"2\"\n        },\n        \"Sequence\": 20,\n        \"Fee\": \"0\",\n        \"SigningPubKey\": \"\"\n      }\n    }\n  ],\n  \"BatchSigners\": [\n    {\n      \"BatchSigner\": {\n        \"Account\": \"rUser2fDds782Bd6eK15RDnGMtxf7m\",\n        \"SigningPubKey\": \"03C6AE25CD44323D52D28D7DE95598E6ABF953EECC9ABF767F13C21D421C034FAB\",\n        \"TxnSignature\": \"304502210083DF12FA60E2E743643889195DC42C10F62F0DE0A362330C32BBEC4D3881EECD022010579A01E052C4E587E70E5601D2F3846984DB9B16B9EBA05BAD7B51F912B899\"\n      }\n    }\n  ],\n  \"Sequence\": 4,\n  \"Fee\": \"60\",\n  \"SigningPubKey\": \"03072BBE5F93D4906FC31A690A2C269F2B9A56D60DA9C2C6C0D88FB51B644C6F94\",\n  \"TxnSignature\": \"30440220702ABC11419AD4940969CC32EB4D1BFDBFCA651F064F30D6E1646D74FBFC493902204E5B451B447B0F69904127F04FE71634BD825A8970B9467871DA89EEC4B021F8\"\n}",
+          "normalizations": []
+        }
+      ],
+      "cppSymbol": "xrpl::Batch"
+    },
+    {
+      "name": "CheckCancel",
+      "description": "Cancels an unredeemed check without moving any funds. The source or destination can cancel it at any time; anyone can cancel an expired check.",
+      "docUrl": "https://xrpl.org/docs/references/protocol/transactions/types/checkcancel",
+      "requiredAmendment": "Checks",
+      "examples": [
+        {
+          "label": "Example CheckCancel JSON",
+          "json": "{\n    \"Account\": \"rUn84CUYbNjRoTQ6mSW7BVJPSVJNLb1QLo\",\n    \"TransactionType\": \"CheckCancel\",\n    \"CheckID\": \"49647F0D748DC3FE26BDACBC57F251AADEFFF391403EC9BF87C97F67E9977FB0\",\n    \"Fee\": \"12\"\n}",
+          "normalizations": []
+        }
+      ],
+      "cppSymbol": "xrpl::CheckCancel"
+    },
+    {
+      "name": "CheckCash",
+      "description": "Redeems a check for up to the amount it authorizes. Only the check's destination can cash it.",
+      "docUrl": "https://xrpl.org/docs/references/protocol/transactions/types/checkcash",
+      "requiredAmendment": "Checks",
+      "examples": [
+        {
+          "label": "Example CheckCash JSON",
+          "json": "{\n    \"Account\": \"rfkE1aSy9G8Upk4JssnwBxhEv5p4mn2KTy\",\n    \"TransactionType\": \"CheckCash\",\n    \"Amount\": \"100000000\",\n    \"CheckID\": \"838766BA2B995C00744175F69A1B11E32C3DBC40E64801A4056FCBD657F57334\",\n    \"Fee\": \"12\"\n}",
+          "normalizations": []
+        }
+      ],
+      "cppSymbol": "xrpl::CheckCash"
+    },
+    {
+      "name": "CheckCreate",
+      "description": "Creates a check: a deferred payment that its intended destination can cash later. The sender of the transaction is the sender of the check.",
+      "docUrl": "https://xrpl.org/docs/references/protocol/transactions/types/checkcreate",
+      "requiredAmendment": "Checks",
+      "examples": [
+        {
+          "label": "Example CheckCreate JSON",
+          "json": "{\n    \"Account\": \"rsA2LpzuawewSBQXkiju3YQTMzW13pAAdW\",\n    \"TransactionType\": \"CheckCreate\",\n    \"SendMax\": {\n        \"currency\": \"FOO\",\n        \"issuer\": \"rsA2LpzuawewSBQXkiju3YQTMzW13pAAdW\",\n        \"value\": \"100\"\n    },\n    \"Expiration\": 1162029167,\n    \"Destination\": \"rf1BiGeXwwQoi8Z2ueFYTEXSwuJYfV2Jpn\",\n    \"DestinationTag\": 67\n}",
+          "normalizations": []
+        }
+      ],
+      "cppSymbol": "xrpl::CheckCreate"
+    },
+    {
+      "name": "Clawback",
+      "description": "Claws back tokens issued by the sending account. Trust line tokens require the Allow Trust Line Clawback setting; MPTs require clawback to be enabled on the issuance.",
+      "docUrl": "https://xrpl.org/docs/references/protocol/transactions/types/clawback",
+      "requiredAmendment": "Clawback",
+      "examples": [
+        {
+          "label": "Example Clawback JSON",
+          "json": "{\n  \"TransactionType\": \"Clawback\",\n  \"Account\": \"rp6abvbTbjoce8ZDJkT6snvxTZSYMBCC9S\",\n  \"Amount\": {\n      \"currency\": \"FOO\",\n      \"issuer\": \"rsA2LpzuawewSBQXkiju3YQTMzW13pAAdW\",\n      \"value\": \"314.159\"\n    }\n}",
+          "normalizations": []
+        }
+      ],
+      "cppSymbol": "xrpl::Clawback"
+    },
+    {
+      "name": "ConfidentialMPTClawback",
+      "description": "Claws back a holder's entire confidential MPT balance. The issuer supplies the plaintext amount and a zero-knowledge proof of it.",
+      "docUrl": "https://xrpl.org/docs/references/protocol/transactions/types/confidentialmptclawback",
+      "requiredAmendment": "ConfidentialTransfer",
+      "examples": [
+        {
+          "label": "Example ConfidentialMPTClawback JSON",
+          "json": "{\n  \"TransactionType\": \"ConfidentialMPTClawback\",\n  \"Account\": \"rDB2bV1SRJcJEvJjhi7H5NUxwRpF4o3Ain\",\n  \"Holder\": \"rhdqgMJT8JwqqBJuYU7cAxD7CGX1DeqC7m\",\n  \"MPTokenIssuanceID\": \"003CE81F85A1B66910DD3571C42D38A9F5A8EF78F3C8E2C0\",\n  \"MPTAmount\": \"10000\",\n  \"ZKProof\": \"E4A57C2D220860067BF61BE8DA18C4A920B90998C4B7D53C0EF0D1EB27D6E7DD51CDC8BA598F60C861C708C629930F8B91704CC9135AB22088C74FBCB888850A\",\n  \"Fee\": \"10\",\n  \"Sequence\": 3991586\n}",
+          "normalizations": []
+        }
+      ],
+      "cppSymbol": "xrpl::ConfidentialMPTClawback"
+    },
+    {
+      "name": "ConfidentialMPTConvert",
+      "description": "Converts a public MPT balance into an encrypted confidential balance, credited to the confidential inbox. It also opts the account in to confidential transfers.",
+      "docUrl": "https://xrpl.org/docs/references/protocol/transactions/types/confidentialmptconvert",
+      "requiredAmendment": "ConfidentialTransfer",
+      "examples": [
+        {
+          "label": "Example ConfidentialMPTConvert JSON",
+          "json": "{\n  \"TransactionType\": \"ConfidentialMPTConvert\",\n  \"Account\": \"rhdqgMJT8JwqqBJuYU7cAxD7CGX1DeqC7m\",\n  \"MPTokenIssuanceID\": \"003CE81F85A1B66910DD3571C42D38A9F5A8EF78F3C8E2C0\",\n  \"MPTAmount\": \"10000\",\n  \"HolderEncryptionKey\": \"0254C80DB095006FC85744E37329E0ABEB69D43276A619C022C1BA7C9F96FB9763\",\n  \"HolderEncryptedAmount\": \"024FAC979851DFF67543179FE35994ABDD4E08187FC356BEA2CAB7738B15E7FECD03743577C284F0A47231996E35CC7FB72D432706021E63FDE490387FFA3833E965\",\n  \"IssuerEncryptedAmount\": \"024FAC979851DFF67543179FE35994ABDD4E08187FC356BEA2CAB7738B15E7FECD035D06971DA9492A6787CCA92879B311699B2277BDC4493BB99B1728A6076BDEE4\",\n  \"BlindingFactor\": \"4F2228BB35CF43764A87D4A81314CF3E4BF3E3428F42F8B51E1A3699BB299AE5\",\n  \"ZKProof\": \"3CC549CC0D2641212C055E60F2D35F5F9130591AFA5FA612A234B43255EC8112A5F8EE7379B82D009B4094B94764B830BE97D68AD57C5DEB4702C16DE92B8AF1\",\n  \"Fee\": \"10\",\n  \"Sequence\": 3991588\n}",
+          "normalizations": []
+        }
+      ],
+      "cppSymbol": "xrpl::ConfidentialMPTConvert"
+    },
+    {
+      "name": "ConfidentialMPTConvertBack",
+      "description": "Converts a confidential MPT spending balance back into a public balance.",
+      "docUrl": "https://xrpl.org/docs/references/protocol/transactions/types/confidentialmptconvertback",
+      "requiredAmendment": "ConfidentialTransfer",
+      "examples": [
+        {
+          "label": "Example ConfidentialMPTConvertBack JSON",
+          "json": "{\n  \"TransactionType\": \"ConfidentialMPTConvertBack\",\n  \"Account\": \"rEw98xHU9KvZwKUZpXF9pWAum98dzbMb5N\",\n  \"MPTokenIssuanceID\": \"003CE562586390F0CB47C7EB3A42740AEFDC9A1E0B5CA1AC\",\n  \"MPTAmount\": \"3000\",\n  \"HolderEncryptedAmount\": \"03838E58829AFA0778AAF1C3A4452F26ACB7090D71856D99A744BA5E2F184379890333409E592066D1B869876B1C551664CA588DAB3F73598A481E1DC507D7F80E59\",\n  \"IssuerEncryptedAmount\": \"03838E58829AFA0778AAF1C3A4452F26ACB7090D71856D99A744BA5E2F1843798903762CDD3C8261D9362DE29B7BFB1399A7BB85607C42513D45110234012E074CFD\",\n  \"BlindingFactor\": \"6FE59620FCA03CE87F921AE5885DA2ECC570AEA139F10733ACA4C865847EAF3C\",\n  \"ZKProof\": \"F07DC879D4A0F13613A4C0BD28EF7571F5B88B2BDD1ED37B862F2087386661EC1072268927066290745F0BE3638AD38235948F20A9AA8913637650086576D960F5563565847E27F2ABD4258CCD4ED23D0D8B79757CBF6F049EEF660B073695AC1DFC14BEB3CB0B7E44B326199FBFDF45614FCBA8B774430AC6A7B680DBF16774033F18126DAF1B0DE9C4940510155A11EE6B8105223CE739BE8281926AB47FBF6E033F796FAE4B4159AAA57BEDE7F11F77A5297199C957FC92CBF81562476167AC0503711277291F939EBE13403AF4BDCD9F7F48925A6E455A7902E8AB2774A88FFF1C03B42E97AF26D13F3B07B6C7CC527E21A125BFDFA38D1E6660D0D0272E4280DAE90396B83D6A0D9FBF49D77495657961C342532EE9BD2A4D618376DD2A7D7D470C83037646688CE4A29A13E16EEDDC221D8180EE2191E88679CB56A4DCB396974BBBEE02DC9D2AFC7440B847E40E05DFB6FA16A51A560647CCEE5817BD86365A16D2356A028E3FD1A7A75A629964BEE5F66436F2A29A8BBD9386D327A32A2167297B26D83703BF343BB5AD9C760642CDE34C4AA981A6318333813C9BCED84F72D954151BBB6E03E35A5413D3DD4073458F0BAE7CF780BEF0E156AEC8FBE823357C44454E9EC5AA0378DE4758868925D6140E730F14C0519A9525B1C8F550EE6DE8C993AF0B5C781D034F66FC57384EB9DCDE4ADBD724E4B870E39034C4911BD5B970FA1B4E0C9FEFAD03AFBC5771914B2D172F6FAA694D63030506A9733FB162791316D9E605EFAC8AF902370ED58A99C7DDF6B731C0F61C8DFA35DD85E9F610876C79404EE086E49475A203AAE2DF7DF0C302953A718E0B8A7CC285ED76C97C40D95FCFA6EF886694DBBD7E030796C16087DA96F867F8D1FE0DD461B153FE9B8A2E6AA7D81980E7115D23A2BBCAEF73E4408A49D852C0E6CBD88AA5F4B2654CC34B310E571A257E8D459E926C3DF3A3FD5F8E1CE64F24AA8B83314F16D5DD10120DA7153DB746A15AC8E15793ABB4CD285B43CFF728C966BE1A2BDEDD8CAA5B4210D5E8A24C3E6CEB4105DE297FEDAEC3B8A9D25F0ADA0757D45D9C55319402B5CFCB0AB94060952BCE7F14E3D8F673B59594CD568F58B681853C4C00A55B4F946E0E3B85406DE78CE52DD7B6\",\n  \"BalanceCommitment\": \"021AE9AACEA7CD9F58F735A6DBD671BF7824EF1E7A99731EBDE88502638F9D737F\",\n  \"Fee\": \"10\",\n  \"Sequence\": 3990889\n}",
+          "normalizations": []
+        }
+      ],
+      "cppSymbol": "xrpl::ConfidentialMPTConvertBack"
+    },
+    {
+      "name": "ConfidentialMPTMergeInbox",
+      "description": "Moves the whole confidential inbox balance into the confidential spending balance and resets the inbox to an encrypted zero.",
+      "docUrl": "https://xrpl.org/docs/references/protocol/transactions/types/confidentialmptmergeinbox",
+      "requiredAmendment": "ConfidentialTransfer",
+      "examples": [
+        {
+          "label": "Example ConfidentialMPTMergeInbox JSON",
+          "json": "{\n  \"TransactionType\": \"ConfidentialMPTMergeInbox\",\n  \"Account\": \"rUUeVf9zJWfg7mxNCLhEXm9mfmeHBGb9w3\",\n  \"MPTokenIssuanceID\": \"003CE807D39D78123FFBDD9401BEC038D88BD328AC353B9C\",\n  \"Fee\": \"10\",\n  \"Sequence\": 3991569\n}",
+          "normalizations": []
+        }
+      ],
+      "cppSymbol": "xrpl::ConfidentialMPTMergeInbox"
+    },
+    {
+      "name": "ConfidentialMPTSend",
+      "description": "Sends MPTs to another account without revealing the amount. The funds arrive in the receiver's confidential inbox balance.",
+      "docUrl": "https://xrpl.org/docs/references/protocol/transactions/types/confidentialmptsend",
+      "requiredAmendment": "ConfidentialTransfer",
+      "examples": [
+        {
+          "label": "Example ConfidentialMPTSend JSON",
+          "json": "{\n  \"TransactionType\": \"ConfidentialMPTSend\",\n  \"Account\": \"rpYwWZWo2bwbtGTTsx8UorTCQoAKVPkvfk\",\n  \"Destination\": \"rUUeVf9zJWfg7mxNCLhEXm9mfmeHBGb9w3\",\n  \"MPTokenIssuanceID\": \"003CE807D39D78123FFBDD9401BEC038D88BD328AC353B9C\",\n  \"SenderEncryptedAmount\": \"02CA70B73153F851DA1CB367E985D8B8F1E4C53753BFD27B93C2489A2E2C622F350399F5F14184F0FA88A34F3FF27379BB129CAA431E23264F8917A682AAF97CA628\",\n  \"DestinationEncryptedAmount\": \"02CA70B73153F851DA1CB367E985D8B8F1E4C53753BFD27B93C2489A2E2C622F35025F7386F0A0A96E8E49477CA5FFA5D28BC5ED7CC5CFB8DD57921DD536EDE3F935\",\n  \"IssuerEncryptedAmount\": \"02CA70B73153F851DA1CB367E985D8B8F1E4C53753BFD27B93C2489A2E2C622F35039A2C434AE796AD521CBFF0B47AD1B7FA9F1820D058E6A3AAF8A5555B100E01B0\",\n  \"ZKProof\": \"98B7B9DEF9F82424DC9C6F6901CF4E6A04802C1F270C0E5E0AE0C6541519ACA955A924CF8D04A5F1FAB4D59C8198F3E3ED5601F38271CCED7CBD1D29C56645C94B82BFAF7D43D47DFF3970D64762E6859DD9466451EFF5D909A6A0CA4E84636CEEAC47BA71F8304491645DDA8A93E9474A7382E43486557C7FA3448EBE8C1C3954C515A8DFDE689908113F3B9524435C2B91B18DAB2B0CAFEC977E4D56C49134C9CF2D5034393A5A6551893D7C203E0897A01BE4A7AF3648C71163CF598AA8EA02DEF43B6C9136EFE6E9FB447875C45EEA173EA3A166EA7D762459DBD8E58D6354025A31B9DB3CD45610EFCD9A72C690BB5AF497EB48DA8DEEB1A417B941B73387F1025C85FE023C72D49580042B00C059F5ACCEEDEC5021C25CE3524CC892952ED6CF0337B560678A2FADA6E93F4A66ECB00B77734E98EAAAB615707F6B2990CE6B79130252E54DD6A1C1D06DF1A0A033E71A8D06119900295443830BF5F342C2BD5494A10242B6CDFBA3D6BB096991DB2DE317AADA569084182422D9221E5E9E486FBAD13E03CD026422D3285C4309CC68944ACFE9EEFED1CAC24979E2B1F4F478214B87111D02EA66BA2142DFC9A59B68DAD4F68D856522C8E5C0725097D91894EB6491818756032DDAD6B5803C8B2EE20D28F5D607757B8B0E6E7A4A9FCD4792DD0C4C62770D9002F860997B9EC3B18FB6F2A787C12E7959BFCF3FD4CD4FD699E74C821CD821B838025A2C56CA2AE262AF11947C092FEA2531A83588803A508018E8AA941BEF0089C003C487F14DC5762E5DDD32EB912D12177D931E1F00471AB2468ECEA86C48E42F8803B65D358C0E2622F20F815D7DD2B06C8507A24AE2667467A9F9F25FF3CF4D142A02015A18C5616030B3384AA46614999917418E5B8239390DEDDBDCC9D0F26F35BB02580573FC2747283E5FFC1FEDE25AA0C3B83644DE8706DC9DC5EC3F84567D48730317123626B6E15D9A0454F7FDB9509776B5E78266AF9D6CA2DF10C1915FE4917603F476EE34708E8FCBDB60354983CADDD710DC74819E1A3D59D9F1F7F8A3AEBF7302B3DC1FDE8B2279F47CC5C124511AF7D6494ECA67933E1B31367F69A5F1FC6362CF543DC2A922BA99532C475688B19E5C153A2F6F05F2C3F43FDEDF95C1AACB39DA3B9BA4EC157A884D94707486CCA15F33DB06A6653832F9156D78CDE38648027F0DB4E7691E529412544725E5308B082BF44B63A0E26A47FB4C69F439286AE85A0ECD8AF7A3707FBCE97FD8E08D17BFAE6493290A0EDA5889E220936654DF428B57BA5DED9B655F7A4665CEF8289BE16688E53814F827583FBB5FE961545143\",\n  \"AmountCommitment\": \"03226CC36FE3F69AD585ABA4A5739533A6C00B914F6BDEF8088B6DFFDB7018EED8\",\n  \"BalanceCommitment\": \"02CF7E8DFE5F45D51E2EBC8A03A727D30FE2F55B8323C33CDFF2BE3D0A0E9524B6\",\n  \"Fee\": \"10\",\n  \"Sequence\": 3991566\n}",
+          "normalizations": []
+        }
+      ],
+      "cppSymbol": "xrpl::ConfidentialMPTSend"
+    },
+    {
+      "name": "CredentialAccept",
+      "description": "Accepts a credential issued to the sending account, which makes the credential valid. Only the credential's subject can accept it.",
+      "docUrl": "https://xrpl.org/docs/references/protocol/transactions/types/credentialaccept",
+      "requiredAmendment": "Credentials",
+      "examples": [
+        {
+          "label": "Example CredentialAccept JSON",
+          "json": "{\n    \"TransactionType\": \"CredentialAccept\",\n    \"Account\": \"rf1BiGeXwwQoi8Z2ueFYTEXSwuJYfV2Jpn\",\n    \"Issuer\": \"rsA2LpzuawewSBQXkiju3YQTMzW13pAAdW\",\n    \"CredentialType\": \"6D795F63726564656E7469616C\"\n}",
+          "normalizations": []
+        }
+      ],
+      "cppSymbol": "xrpl::CredentialAccept"
+    },
+    {
+      "name": "CredentialCreate",
+      "description": "Provisionally issues a credential to a subject account. The credential is not valid until the subject accepts it.",
+      "docUrl": "https://xrpl.org/docs/references/protocol/transactions/types/credentialcreate",
+      "requiredAmendment": "Credentials",
+      "examples": [
+        {
+          "label": "Example CredentialCreate JSON",
+          "json": "{\n    \"TransactionType\": \"CredentialCreate\",\n    \"Account\": \"rsA2LpzuawewSBQXkiju3YQTMzW13pAAdW\",\n    \"Subject\": \"rf1BiGeXwwQoi8Z2ueFYTEXSwuJYfV2Jpn\",\n    \"CredentialType\": \"6D795F63726564656E7469616C\"\n}",
+          "normalizations": []
+        }
+      ],
+      "cppSymbol": "xrpl::CredentialCreate"
+    },
+    {
+      "name": "CredentialDelete",
+      "description": "Removes a credential from the ledger, which revokes it.",
+      "docUrl": "https://xrpl.org/docs/references/protocol/transactions/types/credentialdelete",
+      "requiredAmendment": "Credentials",
+      "examples": [
+        {
+          "label": "Example CredentialDelete JSON",
+          "json": "{\n    \"TransactionType\" : \"CredentialDelete\",\n    \"Account\": \"ra5nK24KXen9AHvsdFTKHSANinZseWnPcX\",\n    \"Subject\": \"rf1BiGeXwwQoi8Z2ueFYTEXSwuJYfV2Jpn\",\n    \"CredentialType\": \"6D795F63726564656E7469616C\",\n    \"Fee\": \"10\",\n    \"Flags\": 0,\n    \"Sequence\": 234203\n}",
+          "normalizations": []
+        }
+      ],
+      "cppSymbol": "xrpl::CredentialDelete"
+    },
+    {
+      "name": "DelegateSet",
+      "description": "Grants, changes, or revokes another account's permission to send transactions on the sender's behalf.",
+      "docUrl": "https://xrpl.org/docs/references/protocol/transactions/types/delegateset",
+      "requiredAmendment": "PermissionDelegationV1_1",
+      "examples": [
+        {
+          "label": "Example DelegateSet JSON",
+          "json": "{\n    \"TransactionType\": \"DelegateSet\",\n    \"Account\": \"rw81qtsfF9rws4RbmYepf5394gp81TQv5Y\",\n    \"Authorize\": \"r9GAKojMTyexqvy8DXFWYq63Mod5k5wnkT\",\n    \"Fee\": \"1\",\n    \"Flags\": 0,\n    \"LastLedgerSequence\": 4747822,\n    \"Permissions\": [\n        {\n            \"Permission\": {\n                \"PermissionValue\": \"AccountDomainSet\"\n            }\n        }\n    ],\n    \"Sequence\": 4747802\n}",
+          "normalizations": []
+        }
+      ],
+      "cppSymbol": "xrpl::DelegateSet"
+    },
+    {
+      "name": "DepositPreauth",
+      "description": "Preauthorizes an account, or a set of credentials, to send payments to the sender. This matters when the sender uses Deposit Authorization.",
+      "docUrl": "https://xrpl.org/docs/references/protocol/transactions/types/depositpreauth",
+      "requiredAmendment": "DepositPreauth",
+      "examples": [
+        {
+          "label": "Single account preauthorization",
+          "json": "{\n  \"TransactionType\" : \"DepositPreauth\",\n  \"Account\" : \"rsUiUMpnrgxQp24dJYZDhmV4bE3aBtQyt8\",\n  \"Authorize\" : \"rEhxGqkqPPSxQ3P25J66ft5TwpzV14k2de\",\n  \"Fee\" : \"10\",\n  \"Flags\" : 2147483648,\n  \"Sequence\" : 2\n}",
+          "normalizations": []
+        },
+        {
+          "label": "Credential preauthorization",
+          "json": "{\n  \"TransactionType\" : \"DepositPreauth\",\n  \"Account\" : \"rsUiUMpnrgxQp24dJYZDhmV4bE3aBtQyt8\",\n  \"AuthorizeCredentials\": [{\n    \"Credential\": {\n      \"Issuer\": \"ra5nK24KXen9AHvsdFTKHSANinZseWnPcX\",\n      \"CredentialType\": \"6D795F63726564656E7469616C\"\n    }\n  }],\n  \"Fee\" : \"10\",\n  \"Flags\": 0,\n  \"Sequence\": 230984\n}",
+          "normalizations": []
+        }
+      ],
+      "cppSymbol": "xrpl::DepositPreauth"
+    },
+    {
+      "name": "DIDDelete",
+      "description": "Deletes the sender's decentralized identifier (DID). It uses only the common fields.",
+      "docUrl": "https://xrpl.org/docs/references/protocol/transactions/types/diddelete",
+      "requiredAmendment": "DID",
+      "examples": [
+        {
+          "label": "Example DIDDelete JSON",
+          "json": "{\n    \"TransactionType\": \"DIDDelete\",\n    \"Account\": \"rp4pqYgrTAtdPHuZd1ZQWxrzx45jxYcZex\",\n    \"Fee\": \"12\",\n    \"Sequence\": 391,\n    \"SigningPubKey\":\"0293A815C095DBA82FAC597A6BB9D338674DB93168156D84D18417AD509FFF5904\",\n    \"TxnSignature\":\"3044022011E9A7EE3C7AE9D202848390522E6840F7F3ED098CD13E...\"\n}",
+          "normalizations": []
+        }
+      ],
+      "cppSymbol": "xrpl::DIDDelete"
+    },
+    {
+      "name": "DIDSet",
+      "description": "Creates or updates the sender's decentralized identifier (DID).",
+      "docUrl": "https://xrpl.org/docs/references/protocol/transactions/types/didset",
+      "requiredAmendment": "DID",
+      "examples": [
+        {
+          "label": "Example DIDSet JSON",
+          "json": "{\n  \"TransactionType\": \"DIDSet\",\n  \"Account\": \"rHb9CJAWyB4rj91VRWn96DkukG4bwdtyTh\",\n  \"Fee\": \"10\",\n  \"Sequence\": 391,\n  \"URI\": \"697066733A2F2F62616679626569676479727A74357366703775646D37687537367568377932366E6634646675796C71616266336F636C67747179353566627A6469\",\n  \"Data\": \"\",\n  \"SigningPubKey\":\"0330E7FC9D56BB25D6893BA3F317AE5BCF33B3291BD63DB32654A313222F7FD020\"\n}",
+          "normalizations": []
+        }
+      ],
+      "cppSymbol": "xrpl::DIDSet"
+    },
+    {
+      "name": "EscrowCancel",
+      "description": "Returns the funds held in an expired escrow to its sender.",
+      "docUrl": "https://xrpl.org/docs/references/protocol/transactions/types/escrowcancel",
+      "requiredAmendment": "Escrow",
+      "examples": [
+        {
+          "label": "Example EscrowCancel JSON",
+          "json": "{\n    \"Account\": \"rf1BiGeXwwQoi8Z2ueFYTEXSwuJYfV2Jpn\",\n    \"TransactionType\": \"EscrowCancel\",\n    \"Owner\": \"rf1BiGeXwwQoi8Z2ueFYTEXSwuJYfV2Jpn\",\n    \"OfferSequence\": 7\n}",
+          "normalizations": []
+        }
+      ],
+      "cppSymbol": "xrpl::EscrowCancel"
+    },
+    {
+      "name": "EscrowCreate",
+      "description": "Sets aside funds in an escrow that delivers them to a recipient when its conditions are met, or returns them to the sender after it expires.",
+      "docUrl": "https://xrpl.org/docs/references/protocol/transactions/types/escrowcreate",
+      "requiredAmendment": "Escrow",
+      "examples": [
+        {
+          "label": "Example EscrowCreate JSON",
+          "json": "{\n    \"Account\": \"rf1BiGeXwwQoi8Z2ueFYTEXSwuJYfV2Jpn\",\n    \"TransactionType\": \"EscrowCreate\",\n    \"Amount\": \"10000\",\n    \"Destination\": \"rsA2LpzuawewSBQXkiju3YQTMzW13pAAdW\",\n    \"CancelAfter\": 533257958,\n    \"FinishAfter\": 533171558,\n    \"Condition\": \"A0258020E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855810100\",\n    \"DestinationTag\": 23480,\n    \"SourceTag\": 11747\n}",
+          "normalizations": []
+        }
+      ],
+      "cppSymbol": "xrpl::EscrowCreate"
+    },
+    {
+      "name": "EscrowFinish",
+      "description": "Delivers the funds held in an escrow to its recipient.",
+      "docUrl": "https://xrpl.org/docs/references/protocol/transactions/types/escrowfinish",
+      "requiredAmendment": "Escrow",
+      "examples": [
+        {
+          "label": "Example EscrowFinish JSON",
+          "json": "{\n    \"Account\": \"rf1BiGeXwwQoi8Z2ueFYTEXSwuJYfV2Jpn\",\n    \"TransactionType\": \"EscrowFinish\",\n    \"Owner\": \"rf1BiGeXwwQoi8Z2ueFYTEXSwuJYfV2Jpn\",\n    \"OfferSequence\": 7,\n    \"Condition\": \"A0258020E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855810100\",\n    \"Fulfillment\": \"A0028000\"\n}",
+          "normalizations": []
+        }
+      ],
+      "cppSymbol": "xrpl::EscrowFinish"
+    },
+    {
+      "name": "LedgerStateFix",
+      "description": "Repairs a specific kind of corruption in ledger data. Each kind of fix has its own mode.",
+      "docUrl": "https://xrpl.org/docs/references/protocol/transactions/types/ledgerstatefix",
+      "requiredAmendment": "fixNFTokenPageLinks",
+      "examples": [
+        {
+          "label": "Example LedgerStateFix JSON",
+          "json": "{\n   \"Account\" : \"rf1BiGeXwwQoi8Z2ueFYTEXSwuJYfV2Jpn\",\n   \"Fee\" : \"2000000\",\n   \"LedgerFixType\" : 1,\n   \"Owner\" : \"ra5nK24KXen9AHvsdFTKHSANinZseWnPcX\",\n   \"Sequence\" : 2,\n   \"TransactionType\" : \"LedgerStateFix\"\n}",
+          "normalizations": []
+        }
+      ],
+      "cppSymbol": "xrpl::LedgerStateFix"
+    },
+    {
+      "name": "LoanBrokerCoverClawback",
+      "description": "Lets the issuer of a lending protocol's asset claw back first-loss capital from a loan broker, without taking it below the broker's required minimum.",
+      "docUrl": "https://xrpl.org/docs/references/protocol/transactions/types/loanbrokercoverclawback",
+      "requiredAmendment": "LendingProtocol",
+      "examples": [
+        {
+          "label": "Example LoanBrokerCoverClawback JSON",
+          "json": "{\n  \"TransactionType\": \"LoanBrokerCoverClawback\",\n  \"Account\": \"rEXAMPLE9AbCdEfGhIjKlMnOpQrStUvWxYz\",\n  \"Fee\": \"12\",\n  \"Flags\": 0,\n  \"LastLedgerSequence\": 7108682,\n  \"Sequence\": 8,\n  \"LoanBrokerID\": \"E123F4567890ABCDE123F4567890ABCDEF1234567890ABCDEF1234567890ABCD\",\n  \"Amount\": {\n    \"currency\": \"USD\",\n    \"issuer\": \"rIssuer1234567890abcdef1234567890abcdef\",\n    \"value\": \"1000\"\n  }\n}",
+          "normalizations": []
+        }
+      ],
+      "cppSymbol": "xrpl::LoanBrokerCoverClawback"
+    },
+    {
+      "name": "LoanBrokerCoverDeposit",
+      "description": "Deposits first-loss capital into a loan broker to protect the depositors of its vault. Only the loan broker's owner can send it.",
+      "docUrl": "https://xrpl.org/docs/references/protocol/transactions/types/loanbrokercoverdeposit",
+      "requiredAmendment": "LendingProtocol",
+      "examples": [
+        {
+          "label": "Example LoanBrokerCoverDeposit JSON",
+          "json": "{\n  \"TransactionType\": \"LoanBrokerCoverDeposit\",\n  \"Account\": \"rEXAMPLE9AbCdEfGhIjKlMnOpQrStUvWxYz\",\n  \"Fee\": \"12\",\n  \"Flags\": 0,\n  \"LastLedgerSequence\": 7108682,\n  \"Sequence\": 8,\n  \"LoanBrokerID\": \"E123F4567890ABCDE123F4567890ABCDEF1234567890ABCDEF1234567890ABCD\",\n  \"Amount\": {\n    \"currency\": \"USD\",\n    \"issuer\": \"rIssuer1234567890abcdef1234567890abcdef\",\n    \"value\": \"1000\"\n  }\n}",
+          "normalizations": []
+        }
+      ],
+      "cppSymbol": "xrpl::LoanBrokerCoverDeposit"
+    },
+    {
+      "name": "LoanBrokerCoverWithdraw",
+      "description": "Withdraws first-loss capital from a loan broker. Only the loan broker's owner can send it.",
+      "docUrl": "https://xrpl.org/docs/references/protocol/transactions/types/loanbrokercoverwithdraw",
+      "requiredAmendment": "LendingProtocol",
+      "examples": [
+        {
+          "label": "Example LoanBrokerCoverWithdraw JSON",
+          "json": "{\n  \"TransactionType\": \"LoanBrokerCoverWithdraw\",\n  \"Account\": \"rEXAMPLE9AbCdEfGhIjKlMnOpQrStUvWxYz\",\n  \"Fee\": \"12\",\n  \"Flags\": 0,\n  \"LastLedgerSequence\": 7108682,\n  \"Sequence\": 8,\n  \"LoanBrokerID\": \"E123F4567890ABCDE123F4567890ABCDEF1234567890ABCDEF1234567890ABCD\",\n  \"Amount\": {\n    \"currency\": \"USD\",\n    \"issuer\": \"rIssuer1234567890abcdef1234567890abcdef\",\n    \"value\": \"1000\"\n  }\n}",
+          "normalizations": []
+        }
+      ],
+      "cppSymbol": "xrpl::LoanBrokerCoverWithdraw"
+    },
+    {
+      "name": "LoanBrokerDelete",
+      "description": "Deletes a loan broker. Only its owner can delete it.",
+      "docUrl": "https://xrpl.org/docs/references/protocol/transactions/types/loanbrokerdelete",
+      "requiredAmendment": "LendingProtocol",
+      "examples": [
+        {
+          "label": "Example LoanBrokerDelete JSON",
+          "json": "{\n  \"TransactionType\": \"LoanBrokerDelete\",\n  \"Account\": \"rEXAMPLE9AbCdEfGhIjKlMnOpQrStUvWxYz\",\n  \"Fee\": \"12\",\n  \"Flags\": 0,\n  \"LastLedgerSequence\": 7108682,\n  \"Sequence\": 8,\n  \"LoanBrokerID\": \"E123F4567890ABCDE123F4567890ABCDEF1234567890ABCDEF1234567890ABCD\"\n}",
+          "normalizations": []
+        }
+      ],
+      "cppSymbol": "xrpl::LoanBrokerDelete"
+    },
+    {
+      "name": "LoanBrokerSet",
+      "description": "Creates or updates a loan broker and associates it with a vault. Only the vault's owner can send it.",
+      "docUrl": "https://xrpl.org/docs/references/protocol/transactions/types/loanbrokerset",
+      "requiredAmendment": "LendingProtocol",
+      "examples": [
+        {
+          "label": "Example LoanBrokerSet JSON",
+          "json": "{\n  \"TransactionType\": \"LoanBrokerSet\",\n  \"Account\": \"rEXAMPLE9AbCdEfGhIjKlMnOpQrStUvWxYz\",\n  \"Fee\": \"12\",\n  \"Flags\": 0,\n  \"LastLedgerSequence\": 7108682,\n  \"Sequence\": 8,\n  \"VaultID\": \"ABCDEF1234567890ABCDEF1234567890ABCDEF1234567890ABCDEF1234567890\",\n  \"LoanBrokerID\": \"E123F4567890ABCDE123F4567890ABCDEF1234567890ABCDEF1234567890ABCD\",\n  \"Data\": \"5468697320697320617262697472617279206D657461646174612061626F757420746865206C6F616E62726F6B65722E\",\n  \"ManagementFeeRate\": 100,\n  \"DebtMaximum\": 100000,\n  \"CoverRateMinimum\": 10000,\n  \"CoverRateLiquidation\": 5000\n}",
+          "normalizations": []
+        }
+      ],
+      "cppSymbol": "xrpl::LoanBrokerSet"
+    },
+    {
+      "name": "LoanDelete",
+      "description": "Deletes a loan. Only the loan broker or the borrower can send it.",
+      "docUrl": "https://xrpl.org/docs/references/protocol/transactions/types/loandelete",
+      "requiredAmendment": "LendingProtocol",
+      "examples": [
+        {
+          "label": "Example LoanDelete JSON",
+          "json": "{\n  \"TransactionType\": \"LoanDelete\",\n  \"Account\": \"rEXAMPLE9AbCdEfGhIjKlMnOpQrStUvWxYz\",\n  \"Fee\": \"12\",\n  \"Flags\": 0,\n  \"LastLedgerSequence\": 7108682,\n  \"Sequence\": 8,\n  \"LoanID\": \"E123F4567890ABCDE123F4567890ABCDEF1234567890ABCDEF1234567890ABCD\"\n}",
+          "normalizations": []
+        }
+      ],
+      "cppSymbol": "xrpl::LoanDelete"
+    },
+    {
+      "name": "LoanManage",
+      "description": "Changes the state of a loan: defaults, impairs, or unimpairs it. Only the loan broker's owner can send it.",
+      "docUrl": "https://xrpl.org/docs/references/protocol/transactions/types/loanmanage",
+      "requiredAmendment": "LendingProtocol",
+      "examples": [
+        {
+          "label": "Example LoanManage JSON",
+          "json": "{\n  \"TransactionType\": \"LoanManage\",\n  \"Account\": \"rEXAMPLE9AbCdEfGhIjKlMnOpQrStUvWxYz\",\n  \"Fee\": \"12\",\n  \"Flags\": 65536,\n  \"LastLedgerSequence\": 7108682,\n  \"Sequence\": 8,\n  \"LoanID\": \"E123F4567890ABCDE123F4567890ABCDEF1234567890ABCDEF1234567890ABCD\"\n}",
+          "normalizations": []
+        }
+      ],
+      "cppSymbol": "xrpl::LoanManage"
+    },
+    {
+      "name": "LoanPay",
+      "description": "Makes a payment on an active loan. Only the borrower can pay, and each payment must meet the minimum due for its period.",
+      "docUrl": "https://xrpl.org/docs/references/protocol/transactions/types/loanpay",
+      "requiredAmendment": "LendingProtocol",
+      "examples": [
+        {
+          "label": "Example LoanPay JSON",
+          "json": "{\n  \"TransactionType\": \"LoanPay\",\n  \"Account\": \"rBORROWER9AbCdEfGhIjKlMnOpQrStUvWxYz\",\n  \"Fee\": \"12\",\n  \"Flags\": 0,\n  \"LoanID\": \"ABCDEF1234567890ABCDEF1234567890ABCDEF1234567890ABCDEF1234567890\",\n  \"Amount\": \"1000\",\n  \"Sequence\": 10,\n  \"LastLedgerSequence\": 7108701\n}",
+          "normalizations": []
+        }
+      ],
+      "cppSymbol": "xrpl::LoanPay"
+    },
+    {
+      "name": "LoanSet",
+      "description": "Creates a loan agreement between a loan broker and a borrower. Both parties must sign it.",
+      "docUrl": "https://xrpl.org/docs/references/protocol/transactions/types/loanset",
+      "requiredAmendment": "LendingProtocol",
+      "examples": [
+        {
+          "label": "Example LoanSet JSON",
+          "json": "{\n  \"TransactionType\": \"LoanSet\",\n  \"Account\": \"rEXAMPLE9AbCdEfGhIjKlMnOpQrStUvWxYz\",\n  \"Fee\": \"12\",\n  \"Flags\": 0,\n  \"LastLedgerSequence\": 7108682,\n  \"Sequence\": 8,\n  \"Data\": \"546869732069732061726269747261727920646174612061626F757420746865206C6F616E2E\",\n  \"Counterparty\": \"rCOUNTER9AbCdEfGhIjKlMnOpQrStUvWxYz\",\n  \"LoanOriginationFee\": 100,\n  \"LoanServiceFee\": 10,\n  \"LatePaymentFee\": 5,\n  \"ClosePaymentFee\": 20,\n  \"OverpaymentFee\": 5,\n  \"InterestRate\": 500,\n  \"LateInterestRate\": 1000,\n  \"CloseInterestRate\": 200,\n  \"OverpaymentInterestRate\": 5,\n  \"PrincipalRequested\": 10000,\n  \"PaymentTotal\": 12,\n  \"PaymentInterval\": 2592000,\n  \"GracePeriod\": 604800,\n  \"SigningPubKey\": \"03C040CAC1E164B0E385D31E41447FE6B8960E0D202811CFDA08B55BA29E08C6B0\",\n  \"TxnSignature\": \"30440220549D359F792E155D20B5E8B3423F0F844CCF7C86986EB85BE482908A55A7157D02207B464FFE57E75D9693BAC445540CF078E9E0B6452C917DE4D66F27918D32A170\",\n  \"hash\": \"831EEFF19C980FC348E984625FE41AEB27301B0B072D4239A980E78B86B2515C\"\n}",
+          "normalizations": []
+        }
+      ],
+      "cppSymbol": "xrpl::LoanSet"
+    },
+    {
+      "name": "MPTokenAuthorize",
+      "description": "Controls whether an account can hold a Multi-Purpose Token: a holder opts in to or out of holding an MPT, or an issuer authorizes or unauthorizes a holder.",
+      "docUrl": "https://xrpl.org/docs/references/protocol/transactions/types/mptokenauthorize",
+      "requiredAmendment": "MPTokensV1",
+      "examples": [
+        {
+          "label": "Example MPTokenAuthorize JSON",
+          "json": "{\n  \"TransactionType\": \"MPTokenAuthorize\",\n  \"Account\": \"rsNw23ygZatXv7h8QVSgAE4jktY2uW1iZP\",\n  \"MPTokenIssuanceID\": \"05EECEBE97A7D635DE2393068691A015FED5A89AD203F5AA\",\n  \"Fee\": \"10\",\n  \"Flags\": 0,\n  \"Sequence\": 99537811\n}",
+          "normalizations": []
+        }
+      ],
+      "cppSymbol": "xrpl::MPTokenAuthorize"
+    },
+    {
+      "name": "MPTokenIssuanceCreate",
+      "description": "Creates a Multi-Purpose Token issuance that defines the properties of an MPT. The sender becomes the MPT's issuer.",
+      "docUrl": "https://xrpl.org/docs/references/protocol/transactions/types/mptokenissuancecreate",
+      "requiredAmendment": "MPTokensV1",
+      "examples": [
+        {
+          "label": "Example MPTokenIssuanceCreate JSON",
+          "json": "{\n  \"TransactionType\": \"MPTokenIssuanceCreate\",\n  \"Account\": \"rNFta7UKwcoiCpxEYbhH2v92numE3cceB6\",\n  \"AssetScale\": 4,\n  \"TransferFee\": 0,\n  \"MaximumAmount\": \"50000000\",\n  \"MPTokenMetadata\": \"7B2274223A225442494C4C222C226E223A22542D42696C6C205969656C6420546F6B656E222C2264223A2241207969656C642D62656172696E6720737461626C65636F696E206261636B65642062792073686F72742D7465726D20552E532E205472656173757269657320616E64206D6F6E6579206D61726B657420696E737472756D656E74732E222C2269223A226578616D706C652E6F72672F7462696C6C2D69636F6E2E706E67222C226163223A22727761222C226173223A227472656173757279222C22696E223A224578616D706C65205969656C6420436F2E222C227573223A5B7B2275223A226578616D706C657969656C642E636F2F7462696C6C222C2263223A2277656273697465222C2274223A2250726F647563742050616765227D2C7B2275223A226578616D706C657969656C642E636F2F646F6373222C2263223A22646F6373222C2274223A225969656C6420546F6B656E20446F6373227D5D2C226169223A7B22696E7465726573745F72617465223A22352E303025222C22696E7465726573745F74797065223A227661726961626C65222C227969656C645F736F75726365223A22552E532E2054726561737572792042696C6C73222C226D617475726974795F64617465223A22323034352D30362D3330222C226375736970223A22393132373936525830227D7D\",\n  \"Fee\": \"12\",\n  \"Flags\": 122,\n  \"Sequence\": 99536574\n}",
+          "normalizations": []
+        }
+      ],
+      "cppSymbol": "xrpl::MPTokenIssuanceCreate"
+    },
+    {
+      "name": "MPTokenIssuanceDestroy",
+      "description": "Deletes a Multi-Purpose Token issuance. Only the issuer can delete it, and only when no one holds the MPT.",
+      "docUrl": "https://xrpl.org/docs/references/protocol/transactions/types/mptokenissuancedestroy",
+      "requiredAmendment": "MPTokensV1",
+      "examples": [
+        {
+          "label": "Example MPTokenIssuanceDestroy JSON",
+          "json": "{\n    \"TransactionType\": \"MPTokenIssuanceDestroy\",\n    \"Account\": \"rNFta7UKwcoiCpxEYbhH2v92numE3cceB6\",\n    \"MPTokenIssuanceID\": \"05EECEBC97A7D635DE2393068691A015FED5A89AD203F5AA\",\n    \"Fee\": \"10\",\n    \"Flags\": 0,\n    \"Sequence\": 99536573\n}",
+          "normalizations": []
+        }
+      ],
+      "cppSymbol": "xrpl::MPTokenIssuanceDestroy"
+    },
+    {
+      "name": "MPTokenIssuanceSet",
+      "description": "Updates a mutable property of an MPT issuance, including locking or unlocking the tokens globally or for one holder. It also registers the keys used for confidential transfers.",
+      "docUrl": "https://xrpl.org/docs/references/protocol/transactions/types/mptokenissuanceset",
+      "requiredAmendment": "MPTokensV1",
+      "examples": [
+        {
+          "label": "Example MPTokenIssuanceSet JSON",
+          "json": "{\n    \"TransactionType\": \"MPTokenIssuanceSet\",\n    \"Account\": \"rNFta7UKwcoiCpxEYbhH2v92numE3cceB6\",\n    \"MPTokenIssuanceID\": \"05EECEBE97A7D635DE2393068691A015FED5A89AD203F5AA\",\n    \"Fee\": \"10\",\n    \"Flags\": 1,\n    \"Sequence\": 99536577\n}",
+          "normalizations": []
+        }
+      ],
+      "cppSymbol": "xrpl::MPTokenIssuanceSet"
+    },
+    {
+      "name": "NFTokenAcceptOffer",
+      "description": "Accepts an offer to buy or sell an NFT, either directly or as a broker that matches a buy offer with a sell offer.",
+      "docUrl": "https://xrpl.org/docs/references/protocol/transactions/types/nftokenacceptoffer",
+      "requiredAmendment": "NonFungibleTokensV1_1",
+      "examples": [
+        {
+          "label": "Example NFTokenAcceptOffer JSON",
+          "json": "{\n  \"Account\": \"r9spUPhPBfB6kQeF6vPhwmtFwRhBh2JUCG\",\n  \"Fee\": \"12\",\n  \"LastLedgerSequence\": 75447550,\n  \"Memos\": [\n    {\n      \"Memo\": {\n        \"MemoData\": \"61356534373538372D633134322D346663382D616466362D393666383562356435386437\"\n      }\n    }\n  ],\n  \"NFTokenSellOffer\": \"68CD1F6F906494EA08C9CB5CAFA64DFA90D4E834B7151899B73231DE5A0C3B77\",\n  \"Sequence\": 68549302,\n  \"TransactionType\": \"NFTokenAcceptOffer\"\n}",
+          "normalizations": []
+        }
+      ],
+      "cppSymbol": "xrpl::NFTokenAcceptOffer"
+    },
+    {
+      "name": "NFTokenBurn",
+      "description": "Permanently destroys an NFT. The holder can always burn it; the issuer or its authorized minter can too if the NFT is burnable.",
+      "docUrl": "https://xrpl.org/docs/references/protocol/transactions/types/nftokenburn",
+      "requiredAmendment": "NonFungibleTokensV1_1",
+      "examples": [
+        {
+          "label": "Example NFTokenBurn JSON",
+          "json": "{\n  \"TransactionType\": \"NFTokenBurn\",\n  \"Account\": \"rNCFjv8Ek5oDrNiMJ3pw6eLLFtMjZLJnf2\",\n  \"Owner\": \"rvYAfWj5gh67oV6fW32ZzP3Aw4Eubs59B\",\n  \"Fee\": \"10\",\n  \"NFTokenID\": \"000B013A95F14B0044F78A264E41713C64B5F89242540EE208C3098E00000D65\"\n}",
+          "normalizations": []
+        }
+      ],
+      "cppSymbol": "xrpl::NFTokenBurn"
+    },
+    {
+      "name": "NFTokenCancelOffer",
+      "description": "Cancels offers to buy or sell NFTs.",
+      "docUrl": "https://xrpl.org/docs/references/protocol/transactions/types/nftokencanceloffer",
+      "requiredAmendment": "NonFungibleTokensV1_1",
+      "examples": [
+        {
+          "label": "Example NFTokenCancelOffer JSON",
+          "json": "{\n      \"TransactionType\": \"NFTokenCancelOffer\",\n      \"Account\": \"ra5nK24KXen9AHvsdFTKHSANinZseWnPcX\",\n      \"NFTokenOffers\": [\n      \"9C92E061381C1EF37A8CDE0E8FC35188BFC30B1883825042A64309AC09F4C36D\"\n    ]\n}",
+          "normalizations": []
+        }
+      ],
+      "cppSymbol": "xrpl::NFTokenCancelOffer"
+    },
+    {
+      "name": "NFTokenCreateOffer",
+      "description": "Creates an offer to buy or sell an NFT. The offer completes when an NFTokenAcceptOffer transaction accepts it.",
+      "docUrl": "https://xrpl.org/docs/references/protocol/transactions/types/nftokencreateoffer",
+      "requiredAmendment": "NonFungibleTokensV1_1",
+      "examples": [
+        {
+          "label": "Example NFTokenCreateOffer JSON",
+          "json": "{\n    \"TransactionType\": \"NFTokenCreateOffer\",\n    \"Account\": \"rs8jBmmfpwgmrSPgwMsh7CvKRmRt1JTVSX\",\n    \"NFTokenID\": \"000100001E962F495F07A990F4ED55ACCFEEF365DBAA76B6A048C0A200000007\",\n    \"Amount\": \"1000000\",\n    \"Flags\": 1\n}",
+          "normalizations": []
+        }
+      ],
+      "cppSymbol": "xrpl::NFTokenCreateOffer"
+    },
+    {
+      "name": "NFTokenMint",
+      "description": "Creates an NFT. Minting is the only chance to set the NFT's immutable fields and flags. The issuer or its authorized minter can send it.",
+      "docUrl": "https://xrpl.org/docs/references/protocol/transactions/types/nftokenmint",
+      "requiredAmendment": "NonFungibleTokensV1_1",
+      "examples": [
+        {
+          "label": "Example NFTokenMint JSON",
+          "json": "{\n  \"TransactionType\": \"NFTokenMint\",\n  \"Account\": \"rvYAfWj5gh67oV6fW32ZzP3Aw4Eubs59B\",\n  \"TransferFee\": 314,\n  \"NFTokenTaxon\": 0,\n  \"Flags\": 8,\n  \"Fee\": \"10\",\n  \"URI\": \"697066733A2F2F62616679626569676479727A74357366703775646D37687537367568377932366E6634646675796C71616266336F636C67747179353566627A6469\",\n  \"Memos\": [\n        {\n            \"Memo\": {\n                \"MemoType\":\n                  \"687474703A2F2F6578616D706C652E636F6D2F6D656D6F2F67656E65726963\",\n                \"MemoData\": \"72656E74\"\n            }\n        }\n    ]\n}",
+          "normalizations": []
+        },
+        {
+          "label": "Example of NFTokenMint with an issuer",
+          "json": "{\n  \"TransactionType\": \"NFTokenMint\",\n  \"Account\": \"rvYAfWj5gh67oV6fW32ZzP3Aw4Eubs59B\",\n  \"Issuer\": \"rNCFjv8Ek5oDrNiMJ3pw6eLLFtMjZLJnf2\",\n  \"TransferFee\": 25000,\n  \"NFTokenTaxon\": 0,\n  \"Flags\": 8,\n  \"Fee\": \"10\",\n  \"URI\": \"697066733A2F2F62616679626569676479727A74357366703775646D37687537367568377932366E6634646675796C71616266336F636C67747179353566627A6469\",\n  \"Memos\": [\n        {\n            \"Memo\": {\n                \"MemoType\":\n                  \"687474703A2F2F6578616D706C652E636F6D2F6D656D6F2F67656E65726963\",\n                \"MemoData\": \"72656E74\"\n            }\n        }\n    ]\n}",
+          "normalizations": []
+        }
+      ],
+      "cppSymbol": "xrpl::NFTokenMint"
+    },
+    {
+      "name": "NFTokenModify",
+      "description": "Changes the URI of a dynamic NFT. Only the issuer or its authorized minter can do this, and only if the NFT was minted as mutable.",
+      "docUrl": "https://xrpl.org/docs/references/protocol/transactions/types/nftokenmodify",
+      "requiredAmendment": "DynamicNFT",
+      "examples": [
+        {
+          "label": "Example NFTokenModify JSON",
+          "json": "{\n  \"TransactionType\": \"NFTokenModify\",\n  \"Account\": \"rHb9CJAWyB4rj91VRWn96DkukG4bwdtyTh\",\n  \"Owner\": \"rogue5HnPRSszD9CWGSUz8UGHMVwSSKF6\",\n  \"Fee\": \"10\",\n  \"Sequence\": 33,\n  \"NFTokenID\": \"0008C350C182B4F213B82CCFA4C6F59AD76F0AFCFBDF04D5A048C0A300000007\",\n  \"URI\": \"697066733A2F2F62616679626569636D6E73347A736F6C686C6976346C746D6E356B697062776373637134616C70736D6C6179696970666B73746B736D3472746B652F5665742E706E67\"\n}",
+          "normalizations": []
+        }
+      ],
+      "cppSymbol": "xrpl::NFTokenModify"
+    },
+    {
+      "name": "OfferCancel",
+      "description": "Cancels an offer in the decentralized exchange.",
+      "docUrl": "https://xrpl.org/docs/references/protocol/transactions/types/offercancel",
+      "requiredAmendment": null,
+      "examples": [
+        {
+          "label": "Example OfferCancel JSON",
+          "json": "{\n    \"TransactionType\": \"OfferCancel\",\n    \"Account\": \"ra5nK24KXen9AHvsdFTKHSANinZseWnPcX\",\n    \"Fee\": \"12\",\n    \"Flags\": 0,\n    \"LastLedgerSequence\": 7108629,\n    \"OfferSequence\": 6,\n    \"Sequence\": 7\n}",
+          "normalizations": []
+        }
+      ],
+      "cppSymbol": "xrpl::OfferCancel"
+    },
+    {
+      "name": "OfferCreate",
+      "description": "Places an offer to trade in the decentralized exchange, like a limit order.",
+      "docUrl": "https://xrpl.org/docs/references/protocol/transactions/types/offercreate",
+      "requiredAmendment": null,
+      "examples": [
+        {
+          "label": "Example OfferCreate JSON",
+          "json": "{\n    \"TransactionType\": \"OfferCreate\",\n    \"Account\": \"ra5nK24KXen9AHvsdFTKHSANinZseWnPcX\",\n    \"Fee\": \"12\",\n    \"Flags\": 0,\n    \"LastLedgerSequence\": 7108682,\n    \"Sequence\": 8,\n    \"TakerGets\": \"6000000\",\n    \"TakerPays\": {\n      \"currency\": \"GKO\",\n      \"issuer\": \"ruazs5h1qEsqpke88pcqnaseXdm6od2xc\",\n      \"value\": \"2\"\n    }\n}",
+          "normalizations": []
+        }
+      ],
+      "cppSymbol": "xrpl::OfferCreate"
+    },
+    {
+      "name": "OracleDelete",
+      "description": "Deletes a price oracle. Only the oracle's owner can delete it.",
+      "docUrl": "https://xrpl.org/docs/references/protocol/transactions/types/oracledelete",
+      "requiredAmendment": "PriceOracle",
+      "examples": [
+        {
+          "label": "Example OracleDelete JSON",
+          "json": "{\n  \"TransactionType\": \"OracleDelete\",\n  \"Account\": \"rsA2LpzuawewSBQXkiju3YQTMzW13pAAdW\",\n  \"OracleDocumentID\": 34\n}",
+          "normalizations": []
+        }
+      ],
+      "cppSymbol": "xrpl::OracleDelete"
+    },
+    {
+      "name": "OracleSet",
+      "description": "Creates or updates a price oracle. Only the owner of an existing oracle can update it.",
+      "docUrl": "https://xrpl.org/docs/references/protocol/transactions/types/oracleset",
+      "requiredAmendment": "PriceOracle",
+      "examples": [
+        {
+          "label": "Example OracleSet JSON",
+          "json": "{\n  \"Account\": \"roosteri9aGNFRXZrJNYQKVBfxHiE5abg\",\n  \"AssetClass\": \"63757272656E6379\",\n  \"Fee\": \"12\",\n  \"LastUpdateTime\": 1760397040,\n  \"OracleDocumentID\": 3,\n  \"PriceDataSeries\": [\n    {\n      \"PriceData\": {\n        \"AssetPrice\": \"267e\",\n        \"BaseAsset\": \"XRP\",\n        \"QuoteAsset\": \"SAR\",\n        \"Scale\": 3\n      }\n    },\n    {\n      \"PriceData\": {\n        \"AssetPrice\": \"214a\",\n        \"BaseAsset\": \"XRP\",\n        \"QuoteAsset\": \"THB\",\n        \"Scale\": 2\n      }\n    },\n    {\n      \"PriceData\": {\n        \"AssetPrice\": \"1abc8\",\n        \"BaseAsset\": \"XRP\",\n        \"QuoteAsset\": \"TRY\",\n        \"Scale\": 3\n      }\n    },\n    {\n      \"PriceData\": {\n        \"AssetPrice\": \"13b19\",\n        \"BaseAsset\": \"XRP\",\n        \"QuoteAsset\": \"TWD\",\n        \"Scale\": 3\n      }\n    },\n    {\n      \"PriceData\": {\n        \"AssetPrice\": \"686e090\",\n        \"BaseAsset\": \"XRP\",\n        \"QuoteAsset\": \"UAH\",\n        \"Scale\": 6\n      }\n    },\n    {\n      \"PriceData\": {\n        \"AssetPrice\": \"a34\",\n        \"BaseAsset\": \"XRP\",\n        \"QuoteAsset\": \"USD\",\n        \"Scale\": 3\n      }\n    },\n    {\n      \"PriceData\": {\n        \"AssetPrice\": \"11d9\",\n        \"BaseAsset\": \"XRP\",\n        \"QuoteAsset\": \"ZAR\",\n        \"Scale\": 2\n      }\n    }\n  ],\n  \"Provider\": \"7468726565787270\",\n  \"Sequence\": 95076881,\n  \"TransactionType\": \"OracleSet\",\n  \"URI\": \"68747470733A2F2F6174746573746174696F6E2E74687265657872702E6465762F63757272656E63793A39393530323934303A39353037363838313A33\"\n}",
+          "normalizations": []
+        }
+      ],
+      "cppSymbol": "xrpl::OracleSet"
+    },
+    {
+      "name": "Payment",
+      "description": "Sends value to an account, possibly converting between currencies along the way. Payments are also the only way to create accounts.",
+      "docUrl": "https://xrpl.org/docs/references/protocol/transactions/types/payment",
+      "requiredAmendment": null,
+      "examples": [
+        {
+          "label": "Example Payment JSON",
+          "json": "{\n  \"TransactionType\" : \"Payment\",\n  \"Account\" : \"rf1BiGeXwwQoi8Z2ueFYTEXSwuJYfV2Jpn\",\n  \"Destination\" : \"ra5nK24KXen9AHvsdFTKHSANinZseWnPcX\",\n  \"DeliverMax\" : {\n     \"currency\" : \"USD\",\n     \"value\" : \"1\",\n     \"issuer\" : \"rf1BiGeXwwQoi8Z2ueFYTEXSwuJYfV2Jpn\"\n  },\n  \"Fee\": \"12\",\n  \"Flags\": 2147483648,\n  \"Sequence\": 2\n}",
+          "normalizations": ["Removed a trailing comma, which JSON does not allow."]
+        },
+        {
+          "label": "Sample MPT Payment transaction",
+          "json": "{\n   \"TransactionType\": \"Payment\",\n   \"Account\": \"rLWSJKbwYSzG32JuGissYd66MFTvfMk4Bt\",\n   \"Amount\": {\n      \"mpt_issuance_id\": \"006419063CEBEB49FC20032206CE0F203138BFC59F1AC578\",\n      \"value\": \"100\"\n   },\n   \"DeliverMax\": {\n      \"mpt_issuance_id\": \"006419063CEBEB49FC20032206CE0F203138BFC59F1AC578\",\n      \"value\": \"100\"\n   },\n   \"SendMax\": {\n      \"mpt_issuance_id\": \"006419063CEBEB49FC20032206CE0F203138BFC59F1AC578\",\n      \"value\": \"100\"\n   },\n   \"Destination\": \"raZ3wTTKiMHn3BiStvz4ET9rbCHfU1DMak\",\n   \"Fee\": \"120\",\n   \"Flags\": 0\n}",
+          "normalizations": [
+            "Removed a trailing comma, which JSON does not allow.",
+            "Added the required TransactionType field, which the official example omits."
+          ]
+        }
+      ],
+      "cppSymbol": "xrpl::Payment"
+    },
+    {
+      "name": "PaymentChannelClaim",
+      "description": "Claims funds from a payment channel, changes the channel's expiration, or both. What the sender can do depends on whether it is the channel's source or destination.",
+      "docUrl": "https://xrpl.org/docs/references/protocol/transactions/types/paymentchannelclaim",
+      "requiredAmendment": "PayChan",
+      "examples": [
+        {
+          "label": "Example PaymentChannelClaim JSON",
+          "json": "{\n    \"Account\": \"rf1BiGeXwwQoi8Z2ueFYTEXSwuJYfV2Jpn\",\n    \"Amount\": \"1000000\",\n    \"Balance\": \"1000000\",\n    \"Channel\": \"5DB01B7FFED6B67E6B0414DED11E051D2EE2B7619CE0EAA6286D67A3A4D5BDB3\",\n    \"Fee\": \"10\",\n    \"Flags\": 2147483648,\n    \"PublicKey\": \"023693F15967AE357D0327974AD46FE3C127113B1110D6044FD41E723689F81CC6\",\n    \"Sequence\": 372,\n    \"TransactionType\": \"PaymentChannelClaim\"\n}",
+          "normalizations": []
+        }
+      ],
+      "cppSymbol": "xrpl::PaymentChannelClaim"
+    },
+    {
+      "name": "PaymentChannelCreate",
+      "description": "Creates and funds a payment channel. The sender becomes the channel's source address.",
+      "docUrl": "https://xrpl.org/docs/references/protocol/transactions/types/paymentchannelcreate",
+      "requiredAmendment": "PayChan",
+      "examples": [
+        {
+          "label": "Example PaymentChannelCreate JSON",
+          "json": "{\n    \"Account\": \"rf1BiGeXwwQoi8Z2ueFYTEXSwuJYfV2Jpn\",\n    \"TransactionType\": \"PaymentChannelCreate\",\n    \"Amount\": \"1000\",\n    \"Destination\": \"rsA2LpzuawewSBQXkiju3YQTMzW13pAAdW\",\n    \"PublicKey\": \"EDD9C57E1923EB8FDE4EAB6118D55361D1D1AC28D178700A87D97688C7A0CFFB1C\",\n    \"CancelAfter\": 1162029106,\n    \"SettleDelay\": 86400,\n    \"DestinationTag\": 23480,\n    \"SourceTag\": 11747\n}",
+          "normalizations": []
+        }
+      ],
+      "cppSymbol": "xrpl::PaymentChannelCreate"
+    },
+    {
+      "name": "PaymentChannelFund",
+      "description": "Adds funds to an open payment channel and can update its expiration. Only the channel's source can send it.",
+      "docUrl": "https://xrpl.org/docs/references/protocol/transactions/types/paymentchannelfund",
+      "requiredAmendment": "PayChan",
+      "examples": [
+        {
+          "label": "Example PaymentChannelFund JSON",
+          "json": "{\n    \"Account\": \"rf1BiGeXwwQoi8Z2ueFYTEXSwuJYfV2Jpn\",\n    \"TransactionType\": \"PaymentChannelFund\",\n    \"Channel\": \"C1AE6DDDEEC05CF2978C0BAD6FE302948E9533691DC749DCDD3B9E5992CA6198\",\n    \"Amount\": \"200000\",\n    \"Expiration\": 543171558\n}",
+          "normalizations": []
+        }
+      ],
+      "cppSymbol": "xrpl::PaymentChannelFund"
+    },
+    {
+      "name": "PermissionedDomainDelete",
+      "description": "Deletes a permissioned domain that the sender owns.",
+      "docUrl": "https://xrpl.org/docs/references/protocol/transactions/types/permissioneddomaindelete",
+      "requiredAmendment": "PermissionedDomains",
+      "examples": [
+        {
+          "label": "Example PermissionedDomainDelete JSON",
+          "json": "{\n  \"TransactionType\": \"PermissionedDomainDelete\",\n  \"Account\": \"rHb9CJAWyB4rj91VRWn96DkukG4bwdtyTh\",\n  \"Fee\": \"10\",\n  \"Sequence\": 392,\n  \"DomainID\": \"77D6234D074E505024D39C04C3F262997B773719AB29ACFA83119E4210328776\"\n}",
+          "normalizations": []
+        }
+      ],
+      "cppSymbol": "xrpl::PermissionedDomainDelete"
+    },
+    {
+      "name": "PermissionedDomainSet",
+      "description": "Creates a permissioned domain, or modifies one that the sender owns.",
+      "docUrl": "https://xrpl.org/docs/references/protocol/transactions/types/permissioneddomainset",
+      "requiredAmendment": "PermissionedDomains",
+      "examples": [
+        {
+          "label": "Example PermissionedDomainSet JSON",
+          "json": "{\n  \"TransactionType\": \"PermissionedDomainSet\",\n  \"Account\": \"rf1BiGeXwwQoi8Z2ueFYTEXSwuJYfV2Jpn\",\n  \"Fee\": \"10\",\n  \"Sequence\": 390,\n  \"AcceptedCredentials\": [\n    {\n        \"Credential\": {\n            \"Issuer\": \"ra5nK24KXen9AHvsdFTKHSANinZseWnPcX\",\n            \"CredentialType\": \"6D795F63726564656E7469616C\"\n        }\n    }\n  ]\n}",
+          "normalizations": []
+        }
+      ],
+      "cppSymbol": "xrpl::PermissionedDomainSet"
+    },
+    {
+      "name": "SetRegularKey",
+      "description": "Assigns, changes, or removes the regular key pair of an account.",
+      "docUrl": "https://xrpl.org/docs/references/protocol/transactions/types/setregularkey",
+      "requiredAmendment": null,
+      "examples": [
+        {
+          "label": "Example SetRegularKey JSON",
+          "json": "{\n    \"Flags\": 0,\n    \"TransactionType\": \"SetRegularKey\",\n    \"Account\": \"rf1BiGeXwwQoi8Z2ueFYTEXSwuJYfV2Jpn\",\n    \"Fee\": \"12\",\n    \"RegularKey\": \"rAR8rR8sUkBoCZFawhkWzY4Y5YoyuznwD\"\n}",
+          "normalizations": []
+        }
+      ],
+      "cppSymbol": "xrpl::SetRegularKey"
+    },
+    {
+      "name": "SignerListSet",
+      "description": "Creates, replaces, or removes the list of signers that can multi-sign transactions for an account.",
+      "docUrl": "https://xrpl.org/docs/references/protocol/transactions/types/signerlistset",
+      "requiredAmendment": "MultiSign",
+      "examples": [
+        {
+          "label": "Example SignerListSet JSON",
+          "json": "{\n    \"Flags\": 0,\n    \"TransactionType\": \"SignerListSet\",\n    \"Account\": \"rf1BiGeXwwQoi8Z2ueFYTEXSwuJYfV2Jpn\",\n    \"Fee\": \"12\",\n    \"SignerQuorum\": 3,\n    \"SignerEntries\": [\n        {\n            \"SignerEntry\": {\n                \"Account\": \"rsA2LpzuawewSBQXkiju3YQTMzW13pAAdW\",\n                \"SignerWeight\": 2\n            }\n        },\n        {\n            \"SignerEntry\": {\n                \"Account\": \"rUpy3eEg8rqjqfUoLeBnZkscbKbFsKXC3v\",\n                \"SignerWeight\": 1\n            }\n        },\n        {\n            \"SignerEntry\": {\n                \"Account\": \"raKEEVSGnKSD9Zyvxu4z6Pqpm4ABH8FS6n\",\n                \"SignerWeight\": 1\n            }\n        }\n    ]\n}",
+          "normalizations": []
+        }
+      ],
+      "cppSymbol": "xrpl::SignerListSet"
+    },
+    {
+      "name": "SponsorshipSet",
+      "description": "Creates, updates, or deletes a Sponsorship.",
+      "docUrl": "https://xrpl.org/docs/references/protocol/transactions/types/sponsorshipset",
+      "requiredAmendment": "Sponsor",
+      "examples": [
+        {
+          "label": "Example JSON",
+          "json": "{\n  \"TransactionType\": \"SponsorshipSet\",\n  \"Account\": \"rN7n7otQDd6FczFgLdlqtyMVrn3HMfXpf\",\n  \"Sponsee\": \"rfkDkFai4jUfCvAJiZ5Vm7XvvWjYvDqeYo\",\n  \"FeeAmountDelta\": \"1000000\",\n  \"MaxFee\": \"1000\",\n  \"RemainingOwnerCountDelta\": 5,\n  \"Fee\": \"12\",\n  \"Sequence\": 42\n}",
+          "normalizations": []
+        }
+      ],
+      "cppSymbol": "xrpl::SponsorshipSet"
+    },
+    {
+      "name": "SponsorshipTransfer",
+      "description": "Creates, transfers, or ends reserve sponsorship for a ledger object or account. Depending on the operation, the sponsor or the sponsee sends it. It cannot be delegated.",
+      "docUrl": "https://xrpl.org/docs/references/protocol/transactions/types/sponsorshiptransfer",
+      "requiredAmendment": "Sponsor",
+      "examples": [
+        {
+          "label": "Example JSON",
+          "json": "{\n    \"TransactionType\": \"SponsorshipTransfer\",\n    \"Account\": \"rN7n7otQDd6FczFgLdlqtyMVrn3HMfXpf\",\n    \"ObjectID\": \"1234567890ABCDEF1234567890ABCDEF1234567890ABCDEF1234567890ABCDEF\",\n    \"Sponsor\": \"rfkDkFai4jUfCvAJiZ5Vm7XvvWjYvDqeYo\",\n    \"SponsorFlags\": 2,\n    \"Flags\": 131072,\n    \"Fee\": \"12\",\n    \"Sequence\": 43\n}",
+          "normalizations": [
+            "Removed the comment `// spfSponsorReserve`.",
+            "Removed the comment `// tfSponsorshipCreate`."
+          ]
+        }
+      ],
+      "cppSymbol": "xrpl::SponsorshipTransfer"
+    },
+    {
+      "name": "TicketCreate",
+      "description": "Sets aside one or more sequence numbers as Tickets.",
+      "docUrl": "https://xrpl.org/docs/references/protocol/transactions/types/ticketcreate",
+      "requiredAmendment": "TicketBatch",
+      "examples": [
+        {
+          "label": "Example TicketCreate JSON",
+          "json": "{\n    \"TransactionType\": \"TicketCreate\",\n    \"Account\": \"rf1BiGeXwwQoi8Z2ueFYTEXSwuJYfV2Jpn\",\n    \"Fee\": \"10\",\n    \"Sequence\": 381,\n    \"TicketCount\": 10\n}",
+          "normalizations": []
+        }
+      ],
+      "cppSymbol": "xrpl::TicketCreate"
+    },
+    {
+      "name": "TrustSet",
+      "description": "Creates or modifies a trust line between two accounts.",
+      "docUrl": "https://xrpl.org/docs/references/protocol/transactions/types/trustset",
+      "requiredAmendment": null,
+      "examples": [
+        {
+          "label": "Example TrustSet JSON",
+          "json": "{\n    \"TransactionType\": \"TrustSet\",\n    \"Account\": \"ra5nK24KXen9AHvsdFTKHSANinZseWnPcX\",\n    \"Fee\": \"12\",\n    \"Flags\": 262144,\n    \"LastLedgerSequence\": 8007750,\n    \"LimitAmount\": {\n      \"currency\": \"USD\",\n      \"issuer\": \"rsP3mgGb2tcYUrxiLFiHJiQXhsziegtwBc\",\n      \"value\": \"100\"\n    },\n    \"Sequence\": 12\n}",
+          "normalizations": []
+        }
+      ],
+      "cppSymbol": "xrpl::TrustSet"
+    },
+    {
+      "name": "VaultClawback",
+      "description": "Lets the issuer of a vault's asset claw back funds from the vault by redeeming an account's shares and sending the assets to the issuer.",
+      "docUrl": "https://xrpl.org/docs/references/protocol/transactions/types/vaultclawback",
+      "requiredAmendment": "SingleAssetVault",
+      "examples": [
+        {
+          "label": "Example VaultClawback JSON",
+          "json": "{\n  \"TransactionType\": \"VaultClawback\",\n  \"Account\": \"ra5nK24KXen9AHvsdFTKHSANinZseWnPcX\",\n  \"Fee\": \"12\",\n  \"Flags\": 0,\n  \"LastLedgerSequence\": 7108682,\n  \"Sequence\": 8,\n  \"VaultID\": \"77D6234D074E505024D39C04C3F262997B773719AB29ACFA83119E4210328776\",\n  \"Holder\": \"ruazs5h1qEsqpke88pcqnaseXdm6od2xc\",\n  \"Amount\" : \"10000\"\n}",
+          "normalizations": []
+        }
+      ],
+      "cppSymbol": "xrpl::VaultClawback"
+    },
+    {
+      "name": "VaultCreate",
+      "description": "Creates a vault, together with an MPT issuance for the vault's shares and a pseudo-account for the vault.",
+      "docUrl": "https://xrpl.org/docs/references/protocol/transactions/types/vaultcreate",
+      "requiredAmendment": "SingleAssetVault",
+      "examples": [
+        {
+          "label": "Example VaultCreate JSON",
+          "json": "{\n  \"TransactionType\": \"VaultCreate\",\n  \"Account\": \"rNGHoQwNG753zyfDrib4qDvvswbrtmV8Es\",\n  \"Asset\": {\n    \"currency\": \"USD\",\n    \"issuer\": \"rXJSJiZMxaLuH3kQBUV5DLipnYtrE6iVb\"\n  },\n  \"AssetsMaximum\": \"1000000\",\n  \"Data\": \"5661756C74206D65746164617461\",\n  \"Fee\": \"5000000\",\n  \"Flags\": 0,\n  \"MPTokenMetadata\": \"7B2274223A225473745368617265222C226E223A2254657374205661756C74205368617265222C2264223A22412074657374207661756C742073686172652E222C2269223A226578616D706C652E6F72672F73686172652D69636F6E2E706E67222C226163223A22727761222C226173223A22657175697479222C22696E223A224D53205465737420497373756572222C227573223A5B7B2275223A226578616D706C657969656C642E636F2F7473747368617265222C2263223A2277656273697465222C2274223A2250726F647563742050616765227D2C7B2275223A226578616D706C657969656C642E636F2F646F6373222C2263223A22646F6373222C2274223A225969656C6420546F6B656E20446F6373227D5D2C226169223A7B22766F6C6174696C697479223A226C6F77227D7D\",\n  \"Scale\": 6,\n  \"Sequence\": 200370,\n  \"WithdrawalPolicy\": 1\n}",
+          "normalizations": []
+        }
+      ],
+      "cppSymbol": "xrpl::VaultCreate"
+    },
+    {
+      "name": "VaultDelete",
+      "description": "Permanently deletes an empty vault and its associated ledger entries. Only the vault's owner can delete it.",
+      "docUrl": "https://xrpl.org/docs/references/protocol/transactions/types/vaultdelete",
+      "requiredAmendment": "SingleAssetVault",
+      "examples": [
+        {
+          "label": "Example VaultDelete JSON",
+          "json": "{\n  \"TransactionType\": \"VaultDelete\",\n  \"Account\": \"ra5nK24KXen9AHvsdFTKHSANinZseWnPcX\",\n  \"Fee\": \"12\",\n  \"Flags\": 0,\n  \"LastLedgerSequence\": 7108682,\n  \"Sequence\": 8,\n  \"VaultID\": \"77D6234D074E505024D39C04C3F262997B773719AB29ACFA83119E4210328776\"\n}",
+          "normalizations": []
+        }
+      ],
+      "cppSymbol": "xrpl::VaultDelete"
+    },
+    {
+      "name": "VaultDeposit",
+      "description": "Deposits assets into a vault in exchange for shares. Private vaults require authorization; public vaults do not.",
+      "docUrl": "https://xrpl.org/docs/references/protocol/transactions/types/vaultdeposit",
+      "requiredAmendment": "SingleAssetVault",
+      "examples": [
+        {
+          "label": "Example VaultDeposit JSON",
+          "json": "{\n  \"TransactionType\": \"VaultDeposit\",\n  \"Account\": \"ra5nK24KXen9AHvsdFTKHSANinZseWnPcX\",\n  \"Fee\": \"12\",\n  \"Flags\": 0,\n  \"LastLedgerSequence\": 7108682,\n  \"Sequence\": 8,\n  \"VaultID\": \"77D6234D074E505024D39C04C3F262997B773719AB29ACFA83119E4210328776\",\n  \"Amount\" : {\n    \"currency\" : \"TST\",\n    \"issuer\" : \"rP9jPyP5kyvFRb6ZiRghAGw5u8SGAmU4bd\",\n    \"value\" : \"2.5\"\n  }\n}",
+          "normalizations": []
+        }
+      ],
+      "cppSymbol": "xrpl::VaultDeposit"
+    },
+    {
+      "name": "VaultSet",
+      "description": "Updates the mutable fields of a vault that the sender owns, such as its metadata and maximum asset amount.",
+      "docUrl": "https://xrpl.org/docs/references/protocol/transactions/types/vaultset",
+      "requiredAmendment": "SingleAssetVault",
+      "examples": [
+        {
+          "label": "Example VaultSet JSON",
+          "json": "{\n  \"TransactionType\": \"VaultSet\",\n  \"Account\": \"ra5nK24KXen9AHvsdFTKHSANinZseWnPcX\",\n  \"Fee\": \"12\",\n  \"Flags\": 0,\n  \"LastLedgerSequence\": 7108682,\n  \"Sequence\": 8,\n  \"VaultID\": \"77D6234D074E505024D39C04C3F262997B773719AB29ACFA83119E4210328776\",\n  \"Data\": \"5468697320697320617262697472617279206D657461646174612061626F757420746865207661756C742E\",\n  \"AssetsMaximum\": \"5\",\n  \"DomainID\": \"77D6234D074E505024D39C04C3F262997B773719AB29ACFA83119E4210328776\"\n}",
+          "normalizations": []
+        }
+      ],
+      "cppSymbol": "xrpl::VaultSet"
+    },
+    {
+      "name": "VaultWithdraw",
+      "description": "Redeems vault shares for assets. The amount received depends on the vault's exchange rate.",
+      "docUrl": "https://xrpl.org/docs/references/protocol/transactions/types/vaultwithdraw",
+      "requiredAmendment": "SingleAssetVault",
+      "examples": [
+        {
+          "label": "Example VaultWithdraw JSON",
+          "json": "{\n  \"TransactionType\": \"VaultWithdraw\",\n  \"Account\": \"rGFBE8WA2ZKfqGGB7CFkLusVt7hsVT4r8H\",\n  \"Amount\": {\n    \"mpt_issuance_id\": \"000000016E1417CA9DFD23400B05E43FDE5BB8D8FFA817CA\",\n    \"value\": \"5\"\n  },\n  \"Destination\": \"rGFBE8WA2ZKfqGGB7CFkLusVt7hsVT4r8H\",\n  \"Fee\": \"12\",\n  \"Flags\": 0,\n  \"Sequence\": 200380,\n  \"VaultID\": \"A7B7B3ED3F5BD8E58C9064278EB29519CD6475D87A4517707DE108E65AE9C08C\"\n}",
+          "normalizations": ["Removed a trailing comma, which JSON does not allow."]
+        }
+      ],
+      "cppSymbol": "xrpl::VaultWithdraw"
+    },
+    {
+      "name": "XChainAccountCreateCommit",
+      "description": "Creates a new account on the issuing chain of an XRP-to-XRP cross-chain bridge, for example for a witness server to submit transactions there.",
+      "docUrl": "https://xrpl.org/docs/references/protocol/transactions/types/xchainaccountcreatecommit",
+      "requiredAmendment": "XChainBridge",
+      "examples": [
+        {
+          "label": "Example XChainAccountCreateCommit JSON",
+          "json": "{\n  \"Account\": \"rwEqJ2UaQHe7jihxGqmx6J4xdbGiiyMaGa\",\n  \"Destination\": \"rD323VyRjgzzhY4bFpo44rmyh2neB5d8Mo\",\n  \"TransactionType\": \"XChainAccountCreateCommit\",\n  \"Amount\": \"20000000\",\n  \"SignatureReward\": \"100\",\n  \"XChainBridge\": {\n    \"LockingChainDoor\": \"rMAXACCrp3Y8PpswXcg3bKggHX76V3F8M4\",\n    \"LockingChainIssue\": {\n      \"currency\": \"XRP\"\n    },\n    \"IssuingChainDoor\": \"rHb9CJAWyB4rj91VRWn96DkukG4bwdtyTh\",\n    \"IssuingChainIssue\": {\n      \"currency\": \"XRP\"\n    }\n  }\n}",
+          "normalizations": []
+        }
+      ],
+      "cppSymbol": "xrpl::XChainAccountCreateCommit"
+    },
+    {
+      "name": "XChainAddAccountCreateAttestation",
+      "description": "Submits a witness server's attestation that an XChainAccountCreateCommit transaction occurred on the other chain.",
+      "docUrl": "https://xrpl.org/docs/references/protocol/transactions/types/xchainaddaccountcreateattestation",
+      "requiredAmendment": "XChainBridge",
+      "examples": [
+        {
+          "label": "Example XChainAddAccountCreateAttestation JSON",
+          "json": "{\n  \"Account\": \"rDr5okqGKmMpn44Bbhe5WAfDQx8e9XquEv\",\n  \"TransactionType\": \"XChainAddAccountCreateAttestation\",\n  \"OtherChainSource\": \"rUzB7yg1LcFa7m3q1hfrjr5w53vcWzNh3U\",\n  \"Destination\": \"rJMfWNVbyjcCtds8kpoEjEbYQ41J5B6MUd\",\n  \"Amount\": \"2000000000\",\n  \"PublicKey\": \"EDF7C3F9C80C102AF6D241752B37356E91ED454F26A35C567CF6F8477960F66614\",\n  \"Signature\": \"F95675BA8FDA21030DE1B687937A79E8491CE51832D6BEEBC071484FA5AF5B8A0E9AFF11A4AA46F09ECFFB04C6A8DAE8284AF3ED8128C7D0046D842448478500\",\n  \"WasLockingChainSend\": 1,\n  \"AttestationRewardAccount\": \"rpFp36UHW6FpEcZjZqq5jSJWY6UCj3k4Es\",\n  \"AttestationSignerAccount\": \"rpWLegmW9WrFBzHUj7brhQNZzrxgLj9oxw\",\n  \"XChainAccountCreateCount\": \"2\",\n  \"SignatureReward\": \"204\",\n  \"XChainBridge\": {\n    \"LockingChainDoor\": \"r3nCVTbZGGYoWvZ58BcxDmiMUU7ChMa1eC\",\n    \"LockingChainIssue\": {\n      \"currency\": \"XRP\"\n    },\n    \"IssuingChainDoor\": \"rHb9CJAWyB4rj91VRWn96DkukG4bwdtyTh\",\n    \"IssuingChainIssue\": {\n      \"currency\": \"XRP\"\n    }\n  },\n  \"Fee\": \"20\"\n}",
+          "normalizations": []
+        }
+      ],
+      "cppSymbol": "xrpl::XChainAddAccountCreateAttestation"
+    },
+    {
+      "name": "XChainAddClaimAttestation",
+      "description": "Submits a witness server's attestation that an XChainCommit transaction occurred on the other chain.",
+      "docUrl": "https://xrpl.org/docs/references/protocol/transactions/types/xchainaddclaimattestation",
+      "requiredAmendment": "XChainBridge",
+      "examples": [
+        {
+          "label": "Example XChainAddClaimAttestation JSON",
+          "json": "{\n  \"TransactionType\": \"XChainAddClaimAttestation\",\n  \"Account\": \"rHb9CJAWyB4rj91VRWn96DkukG4bwdtyTh\",\n  \"XChainAttestationBatch\": {\n    \"XChainBridge\": {\n      \"IssuingChainDoor\": \"rKeSSvHvaMZJp9ykaxutVwkhZgWuWMLnQt\",\n      \"IssuingChainIssue\": {\n        \"currency\": \"XRP\"\n      },\n      \"LockingChainDoor\": \"rJvExveLEL4jNDEeLKCVdxaSCN9cEBnEQC\",\n      \"LockingChainIssue\": {\n        \"currency\": \"XRP\"\n      }\n    },\n    \"XChainClaimAttestationBatch\" : [\n      {\n        \"XChainClaimAttestationBatchElement\" : {\n          \"Account\" : \"rnJmYAiqEVngtnb5ckRroXLtCbWC7CRUBx\",\n          \"Amount\" : \"100000000\",\n          \"AttestationSignerAccount\" : \"rnJmYAiqEVngtnb5ckRroXLtCbWC7CRUBx\",\n          \"Destination\" : \"r9A8UyNpW3X46FUc6P7JZqgn6WgAPjBwPg\",\n          \"PublicKey\" : \"03DAB289CA36FF377F3F4304C7A7203FDE5EDCBFC209F430F6A4355361425526D0\",\n          \"Signature\" : \"616263\",\n          \"WasLockingChainSend\" : 1,\n          \"XChainClaimID\" : \"0000000000000000\"\n        }\n      }\n    ],\n    \"XChainCreateAccountAttestationBatch\": [\n      {\n        \"XChainCreateAccountAttestationBatchElement\": {\n          \"Account\": \"rnJmYAiqEVngtnb5ckRroXLtCbWC7CRUBx\",\n          \"Amount\": \"1000000000\",\n          \"AttestationSignerAccount\": \"rEziJZmeZzsJvGVUmpUTey7qxQLKYxaK9f\",\n          \"Destination\": \"rKT9gDkaedAosiHyHZTjyZs2HvXpzuiGmC\",\n          \"PublicKey\": \"03ADB44CA8E56F78A0096825E5667C450ABD5C24C34E027BC1AAF7E5BD114CB5B5\",\n          \"Signature\": \"3044022036C8B90F85E8073C465F00625248A72D4714600F98EBBADBAD3B7ED226109A3A02204C5A0AE12D169CF790F66541F3DB59C289E0D9CA7511FDFE352BB601F667A26\",\n          \"SignatureReward\": \"1000000\",\n          \"WasLockingChainSend\": 1,\n          \"XChainAccountCreateCount\": \"0000000000000001\"\n        }\n      }\n    ]\n  }\n}",
+          "normalizations": []
+        }
+      ],
+      "cppSymbol": "xrpl::XChainAddClaimAttestation"
+    },
+    {
+      "name": "XChainClaim",
+      "description": "Completes a cross-chain transfer by claiming, on the destination chain, the value locked on the source chain. The sender must own the transfer's claim ID.",
+      "docUrl": "https://xrpl.org/docs/references/protocol/transactions/types/xchainclaim",
+      "requiredAmendment": "XChainBridge",
+      "examples": [
+        {
+          "label": "Example XChainClaim JSON",
+          "json": "{\n  \"Account\": \"rahDmoXrtPdh7sUdrPjini3gcnTVYjbjjw\",\n  \"Amount\": \"10000\",\n  \"TransactionType\": \"XChainClaim\",\n  \"XChainClaimID\": \"13f\",\n  \"Destination\": \"rahDmoXrtPdh7sUdrPjini3gcnTVYjbjjw\",\n  \"XChainBridge\": {\n    \"LockingChainDoor\": \"rMAXACCrp3Y8PpswXcg3bKggHX76V3F8M4\",\n    \"LockingChainIssue\": {\n      \"currency\": \"XRP\"\n    },\n    \"IssuingChainDoor\": \"rHb9CJAWyB4rj91VRWn96DkukG4bwdtyTh\",\n    \"IssuingChainIssue\": {\n      \"currency\": \"XRP\"\n    }\n  }\n}",
+          "normalizations": []
+        }
+      ],
+      "cppSymbol": "xrpl::XChainClaim"
+    },
+    {
+      "name": "XChainCommit",
+      "description": "The second step of a cross-chain transfer: puts assets into trust on the locking chain, or burns wrapped assets on the issuing chain.",
+      "docUrl": "https://xrpl.org/docs/references/protocol/transactions/types/xchaincommit",
+      "requiredAmendment": "XChainBridge",
+      "examples": [
+        {
+          "label": "Example XChainCommit JSON",
+          "json": "{\n  \"Account\": \"rMTi57fNy2UkUb4RcdoUeJm7gjxVQvxzUo\",\n  \"TransactionType\": \"XChainCommit\",\n  \"XChainBridge\": {\n    \"LockingChainDoor\": \"rMAXACCrp3Y8PpswXcg3bKggHX76V3F8M4\",\n    \"LockingChainIssue\": {\n      \"currency\": \"XRP\"\n    },\n    \"IssuingChainDoor\": \"rHb9CJAWyB4rj91VRWn96DkukG4bwdtyTh\",\n    \"IssuingChainIssue\": {\n      \"currency\": \"XRP\"\n    }\n  },\n  \"Amount\": \"10000\",\n  \"XChainClaimID\": \"13f\"\n}",
+          "normalizations": []
+        }
+      ],
+      "cppSymbol": "xrpl::XChainCommit"
+    },
+    {
+      "name": "XChainCreateBridge",
+      "description": "Creates a cross-chain bridge on the chain where it is submitted, describing the bridge's door accounts and assets.",
+      "docUrl": "https://xrpl.org/docs/references/protocol/transactions/types/xchaincreatebridge",
+      "requiredAmendment": "XChainBridge",
+      "examples": [
+        {
+          "label": "Example XChainCreateBridge JSON",
+          "json": "{\n  \"TransactionType\": \"XChainCreateBridge\",\n  \"Account\": \"rhWQzvdmhf5vFS35vtKUSUwNZHGT53qQsg\",\n  \"XChainBridge\": {\n    \"LockingChainDoor\": \"rhWQzvdmhf5vFS35vtKUSUwNZHGT53qQsg\",\n    \"LockingChainIssue\": {\n      \"currency\": \"XRP\"\n    },\n    \"IssuingChainDoor\": \"rHb9CJAWyB4rj91VRWn96DkukG4bwdtyTh\",\n    \"IssuingChainIssue\": {\n      \"currency\": \"XRP\"\n    }\n  },\n  \"SignatureReward\": 200,\n  \"MinAccountCreateAmount\": 1000000\n}",
+          "normalizations": []
+        }
+      ],
+      "cppSymbol": "xrpl::XChainCreateBridge"
+    },
+    {
+      "name": "XChainCreateClaimID",
+      "description": "Creates a cross-chain claim ID on the destination chain. This is the first step of a cross-chain transfer, and each claim ID represents one transfer.",
+      "docUrl": "https://xrpl.org/docs/references/protocol/transactions/types/xchaincreateclaimid",
+      "requiredAmendment": "XChainBridge",
+      "examples": [
+        {
+          "label": "Example XChainCreateClaimID JSON",
+          "json": "{\n  \"Account\": \"rahDmoXrtPdh7sUdrPjini3gcnTVYjbjjw\",\n  \"OtherChainSource\": \"rMTi57fNy2UkUb4RcdoUeJm7gjxVQvxzUo\",\n  \"TransactionType\": \"XChainCreateClaimID\",\n  \"SignatureReward\": \"100\",\n  \"XChainBridge\": {\n    \"LockingChainDoor\": \"rMAXACCrp3Y8PpswXcg3bKggHX76V3F8M4\",\n    \"LockingChainIssue\": {\n      \"currency\": \"XRP\"\n    },\n    \"IssuingChainDoor\": \"rHb9CJAWyB4rj91VRWn96DkukG4bwdtyTh\",\n    \"IssuingChainIssue\": {\n      \"currency\": \"XRP\"\n    }\n  }\n}",
+          "normalizations": []
+        }
+      ],
+      "cppSymbol": "xrpl::XChainCreateClaimID"
+    },
+    {
+      "name": "XChainModifyBridge",
+      "description": "Changes a cross-chain bridge's SignatureReward or MinAccountCreateAmount. The door account sends it.",
+      "docUrl": "https://xrpl.org/docs/references/protocol/transactions/types/xchainmodifybridge",
+      "requiredAmendment": "XChainBridge",
+      "examples": [
+        {
+          "label": "Example XChainModifyBridge JSON",
+          "json": "{\n  \"TransactionType\": \"XChainModifyBridge\",\n  \"Account\": \"rhWQzvdmhf5vFS35vtKUSUwNZHGT53qQsg\",\n  \"XChainBridge\": {\n    \"LockingChainDoor\": \"rhWQzvdmhf5vFS35vtKUSUwNZHGT53qQsg\",\n    \"LockingChainIssue\": {\n      \"currency\": \"XRP\"\n    },\n    \"IssuingChainDoor\": \"rHb9CJAWyB4rj91VRWn96DkukG4bwdtyTh\",\n    \"IssuingChainIssue\": {\n      \"currency\": \"XRP\"\n    }\n  },\n  \"SignatureReward\": 200,\n  \"MinAccountCreateAmount\": 1000000\n}",
+          "normalizations": []
+        }
+      ],
+      "cppSymbol": "xrpl::XChainModifyBridge"
+    }
+  ]
+}

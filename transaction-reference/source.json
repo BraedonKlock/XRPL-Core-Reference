@@ -1,0 +1,13 @@
+{
+  "xrplDocs": {
+    "repository": "https://github.com/XRPLF/xrpl-dev-portal",
+    "commitSha": "9b7a7703a810ddca673ef5f2a7fd4148303e00a8",
+    "committedAt": "2026-12-08T20:01:24Z",
+    "license": "MIT"
+  },
+  "rippled": {
+    "tag": "3.5.0",
+    "commitSha": "fc46e966d221aea0b78d9d3088c5c0be4151b79f"
+  },
+  "importedOn": "2026-12-10"
+}

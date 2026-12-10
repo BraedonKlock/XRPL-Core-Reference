@@ -4,6 +4,7 @@ import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 import { excludeDraftNotes } from './scripts/build/exclude-draft-notes.js';
 import { seoFiles } from './scripts/build/seo-files.js';
+import { transactionReferenceFiles } from './scripts/build/transaction-reference-files.js';
 
 const OUTPUT_DIRECTORY = process.env.XCR_OUT_DIR ?? 'dist';
 const SERVED_FROM_ROOT = process.env.XCR_BASE_PATH === undefined;
@@ -40,6 +41,7 @@ export default defineConfig({
     react(),
     analyticsBeacon(),
     staticHostingFiles(),
+    transactionReferenceFiles(),
     seoFiles({ enabled: SERVED_FROM_ROOT }),
   ],
   optimizeDeps: {

@@ -13,6 +13,7 @@ export function AppShell({
   generatedAt,
   upstreamLicenseUrl,
   navigation,
+  transactionNavigation,
   isNavigationOpen,
   onToggleNavigation,
   onCloseNavigation,
@@ -37,6 +38,7 @@ export function AppShell({
           toggleId={NAVIGATION_TOGGLE_ID}
           isOpen={isNavigationOpen}
           onClose={onCloseNavigation}
+          transactionNavigation={transactionNavigation}
         >
           {navigation}
         </Sidebar>

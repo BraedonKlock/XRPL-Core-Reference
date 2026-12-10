@@ -52,7 +52,7 @@ test.describe('@a11y automated audit', () => {
       await openPage(page, '/');
       test.skip(!(await isCompactLayout(page)), 'The drawer only exists on narrow screens');
       await page.getByRole('button', { name: 'Open navigation' }).click();
-      await expect(page.getByRole('complementary', { name: 'Symbol navigation' })).toBeVisible();
+      await expect(page.getByRole('complementary', { name: 'Reference navigation' })).toBeVisible();
       await expectNoViolations(page);
     });
   }
@@ -121,7 +121,7 @@ test.describe('@a11y keyboard access', () => {
     const menuButton = page.getByRole('button', { name: 'Open navigation' });
     await menuButton.click();
     await page.keyboard.press('Escape');
-    await expect(page.getByRole('complementary', { name: 'Symbol navigation' })).toBeHidden();
+    await expect(page.getByRole('complementary', { name: 'Reference navigation' })).toBeHidden();
     await expect(page.getByRole('button', { name: 'Open navigation' })).toBeFocused();
   });
 });

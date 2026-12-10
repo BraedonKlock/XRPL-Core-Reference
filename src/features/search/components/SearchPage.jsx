@@ -1,10 +1,11 @@
-import { useDeferredValue } from 'react';
+import { Fragment, useDeferredValue } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { EmptyState } from '../../../components/feedback/EmptyState.jsx';
-import { symbolUrl } from '../../../config/routes.js';
 import { SITE_NAME } from '../../../config/site.js';
 import { useDataset } from '../../../hooks/useDataset.js';
+import { useTransactionSearchEngine } from '../../transactions/hooks/useTransactionSearchEngine.js';
 import { useSearchEngine } from '../hooks/useSearchEngine.js';
+import { groupedSearch } from '../services/grouped-search.js';
 import { KIND_FILTERS } from '../services/search-engine.js';
 import styles from './SearchPage.module.css';
 import { SearchResultContent, searchResultClassName } from './SearchResultItem.jsx';
@@ -16,6 +17,10 @@ const KIND_OPTIONS = Object.freeze([
   ['functions', 'Functions'],
   ['variables', 'Variables'],
   ['namespaces', 'Namespaces'],
+  ['transactionTypes', 'Transaction types'],
+  ['commonFields', 'Common fields'],
+  ['pseudoTransactions', 'Pseudo-transactions'],
+  ['resultCodes', 'Result codes'],
 ]);
 
 function scopeOptions(navigation) {
@@ -27,15 +32,17 @@ function scopeOptions(navigation) {
 export function SearchPage() {
   const { navigation } = useDataset();
   const engine = useSearchEngine();
+  const transactionEngine = useTransactionSearchEngine();
   const [parameters, setParameters] = useSearchParams();
   const query = parameters.get('q') ?? '';
   const kind = Object.hasOwn(KIND_FILTERS, parameters.get('kind') ?? '') ? parameters.get('kind') : '';
   const scope = parameters.get('scope') ?? '';
   const deferredQuery = useDeferredValue(query);
-  const { results, total } = engine.search(deferredQuery, {
-    kindFilter: kind || null,
-    scopePath: scope || null,
-    limit: RESULT_LIMIT,
+  const { groups, hasTransactionResults, total, options } = groupedSearch({
+    cppEngine: engine,
+    transactionEngine,
+    query: deferredQuery,
+    options: { kindFilter: kind || null, scopePath: scope || null, limit: RESULT_LIMIT },
   });
 
   const update = (changes) => {
@@ -117,19 +124,38 @@ export function SearchPage() {
       {total > 0 ? (
         <>
           <p className={styles.summary} aria-live="polite">
-            {total > results.length
-              ? `Showing the best ${results.length} of ${total.toLocaleString('en-US')} matches`
+            {total > options.length
+              ? `Showing the best ${options.length} of ${total.toLocaleString('en-US')} matches`
               : `${total.toLocaleString('en-US')} ${total === 1 ? 'match' : 'matches'}`}
           </p>
-          <ol className={styles.results} aria-label="Search results">
-            {results.map((result) => (
-              <li key={result.entry.path}>
-                <Link to={symbolUrl(result.entry.path)} className={searchResultClassName}>
-                  <SearchResultContent result={result} />
-                </Link>
-              </li>
-            ))}
-          </ol>
+          {groups.map((group) => {
+            const list = (
+              <ol
+                className={styles.results}
+                aria-label={hasTransactionResults ? `${group.label} results` : 'Search results'}
+              >
+                {options
+                  .filter((option) => option.groupId === group.id)
+                  .map((option) => (
+                    <li key={option.url}>
+                      <Link to={option.url} className={searchResultClassName}>
+                        <SearchResultContent result={option.result} />
+                      </Link>
+                    </li>
+                  ))}
+              </ol>
+            );
+            return hasTransactionResults ? (
+              <section key={group.id} aria-labelledby={`results-${group.id}`}>
+                <h2 id={`results-${group.id}`} className={styles.groupTitle}>
+                  {group.label}
+                </h2>
+                {list}
+              </section>
+            ) : (
+              <Fragment key={group.id}>{list}</Fragment>
+            );
+          })}
         </>
       ) : null}
     </div>

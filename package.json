@@ -29,7 +29,9 @@
     "docs:generate": "node scripts/documentation/cli.js generate",
     "docs:validate": "node scripts/documentation/cli.js validate",
     "docs:fixtures": "node scripts/documentation/cli.js fixtures",
-    "notes:validate": "node scripts/developer-notes/cli.js"
+    "notes:validate": "node scripts/developer-notes/cli.js",
+    "txref:import": "node scripts/transaction-reference/cli.js import",
+    "txref:validate": "node scripts/transaction-reference/cli.js validate"
   },
   "dependencies": {
     "fast-xml-parser": "^5.12.1",

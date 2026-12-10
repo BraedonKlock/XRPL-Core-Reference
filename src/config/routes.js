@@ -34,3 +34,39 @@ export function symbolPathFromPathname(pathname) {
   const symbolPath = pathname.slice(SYMBOL_ROUTE_PREFIX.length).replace(/\/+$/, '');
   return symbolPath.length > 0 ? symbolPath : null;
 }
+
+export const TRANSACTION_REFERENCE_ROUTES = Object.freeze({
+  landing: '/transactions',
+  transactionTypes: '/transactions/types',
+  pseudoTransactions: '/transactions/pseudo-transactions',
+  commonFields: '/transactions/common-fields',
+  resultCodes: '/transactions/result-codes',
+});
+
+export function transactionTypeUrl(name) {
+  return `${TRANSACTION_REFERENCE_ROUTES.transactionTypes}/${name}`;
+}
+
+export function pseudoTransactionUrl(name) {
+  return `${TRANSACTION_REFERENCE_ROUTES.pseudoTransactions}/${name}`;
+}
+
+export function commonFieldUrl(name) {
+  return `${TRANSACTION_REFERENCE_ROUTES.commonFields}#${name}`;
+}
+
+export function resultCodeUrl(code) {
+  return `${TRANSACTION_REFERENCE_ROUTES.resultCodes}#${code}`;
+}
+
+export function transactionReferenceRoutes({ transactionTypes, pseudoTransactions }) {
+  return [
+    TRANSACTION_REFERENCE_ROUTES.landing,
+    TRANSACTION_REFERENCE_ROUTES.transactionTypes,
+    ...transactionTypes.map((entry) => transactionTypeUrl(entry.name)),
+    TRANSACTION_REFERENCE_ROUTES.pseudoTransactions,
+    ...pseudoTransactions.map((entry) => pseudoTransactionUrl(entry.name)),
+    TRANSACTION_REFERENCE_ROUTES.commonFields,
+    TRANSACTION_REFERENCE_ROUTES.resultCodes,
+  ];
+}

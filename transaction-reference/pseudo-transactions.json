@@ -1,0 +1,54 @@
+{
+  "entries": [
+    {
+      "name": "EnableAmendment",
+      "description": "Records a change in an amendment's status: it gained or lost supermajority support from validators, or it became enabled.",
+      "docUrl": "https://xrpl.org/docs/references/protocol/transactions/pseudo-transaction-types/enableamendment",
+      "requiredAmendment": null,
+      "examples": [
+        {
+          "label": "Example EnableAmendment JSON",
+          "json": "{\n  \"Account\": \"rrrrrrrrrrrrrrrrrrrrrhoLvTp\",\n  \"Amendment\": \"42426C4D4F1009EE67080A9B7965B44656D7714D104A72F9B4369F97ABF044EE\",\n  \"Fee\": \"0\",\n  \"LedgerSequence\": 21225473,\n  \"Sequence\": 0,\n  \"SigningPubKey\": \"\",\n  \"TransactionType\": \"EnableAmendment\"\n}  ",
+          "normalizations": []
+        }
+      ],
+      "cppSymbol": "xrpl::EnableAmendment",
+      "cppAliasOf": "xrpl::Change"
+    },
+    {
+      "name": "SetFee",
+      "description": "Records a change in the transaction cost or reserve requirements that resulted from fee voting.",
+      "docUrl": "https://xrpl.org/docs/references/protocol/transactions/pseudo-transaction-types/setfee",
+      "requiredAmendment": null,
+      "examples": [
+        {
+          "label": "Current Format",
+          "json": "{\n    \"Account\": \"rrrrrrrrrrrrrrrrrrrrrhoLvTp\",\n    \"BaseFeeDrops\": \"10\",\n    \"Fee\": \"0\",\n    \"LedgerSequence\": 92508417,\n    \"ReserveBaseDrops\": \"1000000\",\n    \"ReserveIncrementDrops\": \"200000\",\n    \"Sequence\": 0,\n    \"SigningPubKey\": \"\",\n    \"TransactionType\": \"SetFee\",\n    \"date\": 786494751,\n    \"ledger_index\": 92508417\n}",
+          "normalizations": []
+        },
+        {
+          "label": "Legacy Format",
+          "json": "{\n    \"Account\": \"rrrrrrrrrrrrrrrrrrrrrhoLvTp\",\n    \"BaseFee\": \"000000000000000A\",\n    \"Fee\": \"0\",\n    \"ReferenceFeeUnits\": 10,\n    \"ReserveBase\": 20000000,\n    \"ReserveIncrement\": 5000000,\n    \"Sequence\": 0,\n    \"SigningPubKey\": \"\",\n    \"TransactionType\": \"SetFee\",\n    \"date\": 439578860,\n    \"hash\": \"1C15FEA3E1D50F96B6598607FC773FF1F6E0125F30160144BE0C5CBC52F5151B\",\n    \"ledger_index\": 3721729\n}",
+          "normalizations": ["Removed a trailing comma, which JSON does not allow."]
+        }
+      ],
+      "cppSymbol": "xrpl::SetFee",
+      "cppAliasOf": "xrpl::Change"
+    },
+    {
+      "name": "UNLModify",
+      "description": "Records a change to the Negative UNL: a trusted validator has gone offline or come back online.",
+      "docUrl": "https://xrpl.org/docs/references/protocol/transactions/pseudo-transaction-types/unlmodify",
+      "requiredAmendment": null,
+      "examples": [
+        {
+          "label": "Example UNLModify JSON",
+          "json": "{\n  \"Account\": \"\",\n  \"Fee\": \"0\",\n  \"LedgerSequence\": 1600000,\n  \"Sequence\": 0,\n  \"SigningPubKey\": \"\",\n  \"TransactionType\": \"UNLModify\",\n  \"UNLModifyDisabling\": 1,\n  \"UNLModifyValidator\": \"ED6629D456285AE3613B285F65BBFF168D695BA3921F309949AFCD2CA7AFEC16FE\"\n}",
+          "normalizations": ["Removed a trailing comma, which JSON does not allow."]
+        }
+      ],
+      "cppSymbol": "xrpl::UNLModify",
+      "cppAliasOf": "xrpl::Change"
+    }
+  ]
+}

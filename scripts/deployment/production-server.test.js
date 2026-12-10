@@ -44,6 +44,10 @@ const SITEMAP_XML = [
   '</urlset>',
   '',
 ].join('\n');
+const TRANSACTION_INDEX = JSON.stringify({
+  transactionTypes: [{ name: 'Payment' }, { name: 'TrustSet' }],
+  pseudoTransactions: [{ name: 'EnableAmendment' }],
+});
 const ROBOTS_TXT = 'User-agent: *\nAllow: /\n\nSitemap: https://xrpld.dev/sitemap.xml\n';
 
 function writeFiles(root, files) {
@@ -80,6 +84,8 @@ function createSiteDirectory() {
     [`data/${COMMIT_SHA}/symbols/a1b2.json`]: JSON.stringify({ symbols: [] }),
     'sitemap.xml': SITEMAP_XML,
     'robots.txt': ROBOTS_TXT,
+    'reference-data/transactions/index.json': TRANSACTION_INDEX,
+    'reference-data/transactions/types/Payment.json': JSON.stringify({ entry: { name: 'Payment' } }),
   });
   symlinkSync(join(parent, 'secret.txt'), join(root, 'linked-secret.txt'));
   return { parent, root };
@@ -157,6 +163,46 @@ describe('production server', () => {
       expect(response.headers['cache-control']).toBe('no-cache');
       expect(response.headers['x-robots-tag']).toBeUndefined();
       expect(response.body.toString()).toBe(INDEX_HTML);
+    });
+
+    it.each([
+      '/transactions',
+      '/transactions/',
+      '/transactions/types',
+      '/transactions/types/Payment',
+      '/transactions/types/Payment/',
+      '/transactions/types/TrustSet?ref=search',
+      '/transactions/pseudo-transactions',
+      '/transactions/pseudo-transactions/EnableAmendment',
+      '/transactions/common-fields',
+      '/transactions/result-codes',
+    ])('serves the application shell for the transaction reference page %s', async (path) => {
+      const response = await get(path);
+      expect(response.status).toBe(200);
+      expect(response.headers['content-type']).toBe('text/html; charset=utf-8');
+      expect(response.headers['x-robots-tag']).toBeUndefined();
+      expect(response.body.toString()).toBe(INDEX_HTML);
+    });
+
+    it.each([
+      '/transactions/types/NoSuchTransaction',
+      '/transactions/types/payment',
+      '/transactions/pseudo-transactions/Payment',
+      '/transactions/types/EnableAmendment',
+      '/transactions/result-codes/tecNO_DST',
+      '/Transactions',
+    ])('answers the unknown transaction reference page %s with 404', async (path) => {
+      const response = await get(path);
+      expect(response.status).toBe(404);
+      expect(response.body.toString()).toBe(INDEX_HTML);
+    });
+
+    it('serves transaction reference data as JSON and 404s missing entries', async () => {
+      const found = await get('/reference-data/transactions/types/Payment.json');
+      expect(found.status).toBe(200);
+      expect(found.headers['content-type']).toBe('application/json; charset=utf-8');
+      const missing = await get('/reference-data/transactions/types/NoSuchTransaction.json');
+      expect(missing.status).toBe(404);
     });
 
     it.each(['/search', '/search?q=ApplyContext&kind=class', '/search/', '/Search?q=x'])(
@@ -460,6 +506,21 @@ describe('loadSite', () => {
     expect(() => loadSite(root)).toThrow(/search-index\.json is missing/);
     rmSync(root, { recursive: true, force: true });
   });
+
+  it('refuses a build whose transaction reference index is missing', () => {
+    const root = mkdtempSync(join(tmpdir(), 'xcr-no-transaction-index-'));
+    writeFiles(root, {
+      'index.html': INDEX_HTML,
+      'data/current.json': JSON.stringify({ commitSha: COMMIT_SHA, manifest: `${COMMIT_SHA}/manifest.json` }),
+      [`data/${COMMIT_SHA}/manifest.json`]: JSON.stringify({
+        commitSha: COMMIT_SHA,
+        files: { searchIndex: { path: 'search-index.json' } },
+      }),
+      [`data/${COMMIT_SHA}/search-index.json`]: JSON.stringify({ columns: ['path', 'kind'], rows: [] }),
+    });
+    expect(() => loadSite(root)).toThrow(/reference-data\/transactions\/index\.json is missing/);
+    rmSync(root, { recursive: true, force: true });
+  });
 });
 
 describe('classifyRoute', () => {
@@ -472,6 +533,14 @@ describe('classifyRoute', () => {
     expect(classifyRoute('/search', symbols)).toBe('unindexed');
     expect(classifyRoute('/symbols/xrpl/STObject', symbols)).toBe('missing');
     expect(classifyRoute('/about', symbols)).toBe('missing');
+  });
+
+  it('recognises only the published transaction reference routes', () => {
+    const transactionRoutes = new Set(['/transactions', '/transactions/types/Payment']);
+    expect(classifyRoute('/transactions', symbols, transactionRoutes)).toBe('page');
+    expect(classifyRoute('/transactions/types/Payment/', symbols, transactionRoutes)).toBe('page');
+    expect(classifyRoute('/transactions/types/Paymen', symbols, transactionRoutes)).toBe('missing');
+    expect(classifyRoute('/transactions', symbols)).toBe('missing');
   });
 });
 

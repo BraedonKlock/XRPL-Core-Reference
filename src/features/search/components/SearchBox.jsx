@@ -1,11 +1,15 @@
 import { useDeferredValue, useEffect, useId, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
-import { searchUrl, symbolUrl } from '../../../config/routes.js';
+import { searchUrl } from '../../../config/routes.js';
+import { useTransactionSearchEngine } from '../../transactions/hooks/useTransactionSearchEngine.js';
 import { useSearchEngine } from '../hooks/useSearchEngine.js';
+import { groupedSearch } from '../services/grouped-search.js';
 import styles from './SearchBox.module.css';
 import { SearchResultContent, searchResultClassName } from './SearchResultItem.jsx';
 
 const SUGGESTION_LIMIT = 10;
+const TRANSACTION_SUGGESTION_LIMIT = 5;
+const SUGGESTION_LIMITS_WHEN_BOTH_MATCH = Object.freeze({ cpp: 5, transactions: 3 });
 const SHORTCUT_KEY = '/';
 
 function isTypingTarget(element) {
@@ -17,6 +21,7 @@ function isTypingTarget(element) {
 
 export function SearchBox() {
   const engine = useSearchEngine();
+  const transactionEngine = useTransactionSearchEngine();
   const navigate = useNavigate();
   const inputReference = useRef(null);
   const listboxId = useId();
@@ -24,7 +29,14 @@ export function SearchBox() {
   const [isOpen, setOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
   const deferredQuery = useDeferredValue(query);
-  const { results, total } = engine.search(deferredQuery, { limit: SUGGESTION_LIMIT });
+  const { groups, hasTransactionResults, total, options } = groupedSearch({
+    cppEngine: engine,
+    transactionEngine,
+    query: deferredQuery,
+    options: { limit: SUGGESTION_LIMIT },
+    transactionLimit: TRANSACTION_SUGGESTION_LIMIT,
+    limitsWhenBothMatch: SUGGESTION_LIMITS_WHEN_BOTH_MATCH,
+  });
   const hasQuery = deferredQuery.trim().length > 0;
   const isExpanded = isOpen && hasQuery;
 
@@ -52,23 +64,38 @@ export function SearchBox() {
   };
 
   const handleKeyDown = (event) => {
-    if (event.key === 'ArrowDown' && results.length > 0) {
+    if (event.key === 'ArrowDown' && options.length > 0) {
       event.preventDefault();
       setOpen(true);
-      setActiveIndex((index) => (index + 1) % results.length);
-    } else if (event.key === 'ArrowUp' && results.length > 0) {
+      setActiveIndex((index) => (index + 1) % options.length);
+    } else if (event.key === 'ArrowUp' && options.length > 0) {
       event.preventDefault();
-      setActiveIndex((index) => (index <= 0 ? results.length - 1 : index - 1));
+      setActiveIndex((index) => (index <= 0 ? options.length - 1 : index - 1));
     } else if (event.key === 'Enter' && query.trim()) {
       event.preventDefault();
-      const active = results[activeIndex];
-      goTo(active ? symbolUrl(active.entry.path) : searchUrl(query.trim()));
+      const active = options[activeIndex];
+      goTo(active ? active.url : searchUrl(query.trim()));
     } else if (event.key === 'Escape') {
       reset();
     }
   };
 
   const optionId = (index) => `${listboxId}-option-${index}`;
+
+  const renderOption = (option, index) => (
+    <li
+      key={option.url}
+      id={optionId(index)}
+      className={styles.option}
+      role="option"
+      aria-selected={index === activeIndex}
+      onClick={() => goTo(option.url)}
+    >
+      <div className={searchResultClassName}>
+        <SearchResultContent result={option.result} />
+      </div>
+    </li>
+  );
 
   return (
     <div className={styles.search} role="search" aria-label="Site search">
@@ -100,27 +127,32 @@ export function SearchBox() {
       />
       {isExpanded ? (
         <div className={styles.panel} onMouseDown={(event) => event.preventDefault()}>
-          {results.length === 0 ? (
+          {options.length === 0 ? (
             <p className={styles.empty}>No symbols match “{deferredQuery.trim()}”.</p>
+          ) : hasTransactionResults ? (
+            <div id={listboxId} role="listbox" aria-label="Search suggestions">
+              {groups.map((group) => (
+                <ul
+                  key={group.id}
+                  className={styles.options}
+                  role="group"
+                  aria-labelledby={`${listboxId}-${group.id}`}
+                >
+                  <li id={`${listboxId}-${group.id}`} role="presentation" className={styles.groupLabel}>
+                    {group.label}
+                  </li>
+                  {options.map((option, index) =>
+                    option.groupId === group.id ? renderOption(option, index) : null,
+                  )}
+                </ul>
+              ))}
+            </div>
           ) : (
             <ul id={listboxId} className={styles.options} role="listbox" aria-label="Search suggestions">
-              {results.map((result, index) => (
-                <li
-                  key={result.entry.path}
-                  id={optionId(index)}
-                  className={styles.option}
-                  role="option"
-                  aria-selected={index === activeIndex}
-                  onClick={() => goTo(symbolUrl(result.entry.path))}
-                >
-                  <div className={searchResultClassName}>
-                    <SearchResultContent result={result} />
-                  </div>
-                </li>
-              ))}
+              {options.map(renderOption)}
             </ul>
           )}
-          {total > results.length ? (
+          {total > options.length ? (
             <Link
               className={styles.footer}
               to={searchUrl(deferredQuery.trim())}

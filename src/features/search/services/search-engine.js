@@ -17,6 +17,10 @@ export const KIND_FILTERS = Object.freeze({
   functions: new Set(['function']),
   variables: new Set(['variable']),
   namespaces: new Set(['namespace']),
+  transactionTypes: new Set(['transactionType']),
+  commonFields: new Set(['commonField']),
+  pseudoTransactions: new Set(['pseudoTransaction']),
+  resultCodes: new Set(['resultCode']),
 });
 
 const KIND_WEIGHTS = Object.freeze({

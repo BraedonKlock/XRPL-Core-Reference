@@ -14,7 +14,7 @@ export function SearchResultContent({ result }) {
         <HighlightedText text={entry.name} highlight={highlight} />
       </span>
       <span className={styles.kind}>
-        {kindLabelOf(entry)}
+        {entry.kindLabel ?? kindLabelOf(entry)}
         {overloadLabel(entry)}
       </span>
       {entry.scope ? <span className={styles.scope}>{entry.scope}</span> : null}

@@ -18,6 +18,12 @@
   text-transform: uppercase;
 }
 
+.sectionHeading {
+  margin-top: var(--space-3);
+  padding-right: var(--space-2);
+  padding-left: var(--space-2);
+}
+
 .scroller {
   flex: 1;
   overflow-x: hidden;

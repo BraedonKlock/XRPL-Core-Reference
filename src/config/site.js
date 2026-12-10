@@ -3,6 +3,8 @@ export const HOME_PAGE_TITLE = `${SITE_NAME} – rippled C++ Documentation for t
 export const SITE_TAGLINE =
   "Explore the C++ internals of rippled, the XRP Ledger's core server implementation.";
 export const DATASET_BASE_URL = `${import.meta.env.BASE_URL}data/`;
+export const TRANSACTION_REFERENCE_BASE_URL = `${import.meta.env.BASE_URL}reference-data/transactions/`;
+export const XRPL_KNOWN_AMENDMENTS_URL = 'https://xrpl.org/resources/known-amendments';
 export const THEME_STORAGE_KEY = 'xcr-theme';
 export const START_SYMBOL = 'xrpl::Application';
 export const ARCHITECTURE_SYMBOLS = Object.freeze([

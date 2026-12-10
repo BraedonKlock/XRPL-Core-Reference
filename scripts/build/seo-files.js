@@ -2,7 +2,12 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { DATASET_FILES } from '../../contract/constants.js';
 import { currentDatasetPointerSchema, manifestSchema, searchIndexSchema } from '../../contract/schema.js';
-import { canonicalUrl, HOME_ROUTE, symbolUrl } from '../../src/config/routes.js';
+import { TRANSACTION_REFERENCE_DIRECTORY } from '../../contract/transaction-reference.js';
+import { canonicalUrl, HOME_ROUTE, symbolUrl, transactionReferenceRoutes } from '../../src/config/routes.js';
+import {
+  readTransactionReference,
+  transactionReferenceIndex,
+} from '../transaction-reference/reference-files.js';
 import { DEVELOPER_NOTES_DIRECTORY, publishedNoteSources } from './exclude-draft-notes.js';
 
 export const SITEMAP_FILE = 'sitemap.xml';
@@ -88,8 +93,12 @@ function escapeXml(text) {
   return text.replace(/[&<>"']/g, (character) => XML_ESCAPES[character]);
 }
 
-export function sitemapXml(symbolPaths) {
-  const urls = [canonicalUrl(HOME_ROUTE), ...symbolPaths.map((path) => canonicalUrl(symbolUrl(path)))];
+export function sitemapXml(symbolPaths, additionalRoutes = []) {
+  const urls = [
+    canonicalUrl(HOME_ROUTE),
+    ...symbolPaths.map((path) => canonicalUrl(symbolUrl(path))),
+    ...additionalRoutes.map((route) => canonicalUrl(route)),
+  ];
   if (urls.length > MAXIMUM_SITEMAP_URLS) {
     throw new Error(`The sitemap would list ${urls.length} URLs; the limit is ${MAXIMUM_SITEMAP_URLS}.`);
   }
@@ -114,10 +123,15 @@ function publishedNoteSymbols(notesDirectory) {
   return new Set(Object.values(publishedNoteSources(notesDirectory)).map((note) => note.symbol));
 }
 
-export function seoFiles({ enabled = true, notesDirectory = null } = {}) {
+export function transactionReferenceSitemapRoutes(referenceDirectory) {
+  return transactionReferenceRoutes(transactionReferenceIndex(readTransactionReference(referenceDirectory)));
+}
+
+export function seoFiles({ enabled = true, notesDirectory = null, referenceDirectory = null } = {}) {
   let root = null;
   let dataDirectory = null;
   let resolvedNotesDirectory = null;
+  let resolvedReferenceDirectory = null;
   return {
     name: 'xcr-seo-files',
     apply: 'build',
@@ -125,6 +139,8 @@ export function seoFiles({ enabled = true, notesDirectory = null } = {}) {
       root = config.root;
       dataDirectory = config.publicDir ? join(config.publicDir, DATA_DIRECTORY) : null;
       resolvedNotesDirectory = notesDirectory ?? resolve(config.root, DEVELOPER_NOTES_DIRECTORY);
+      resolvedReferenceDirectory =
+        referenceDirectory ?? resolve(config.root, TRANSACTION_REFERENCE_DIRECTORY);
     },
     generateBundle() {
       if (!enabled || !dataDirectory) {
@@ -134,7 +150,11 @@ export function seoFiles({ enabled = true, notesDirectory = null } = {}) {
         readPublishedDataset(dataDirectory),
         publishedNoteSymbols(resolvedNotesDirectory),
       );
-      this.emitFile({ type: 'asset', fileName: SITEMAP_FILE, source: sitemapXml(paths) });
+      this.emitFile({
+        type: 'asset',
+        fileName: SITEMAP_FILE,
+        source: sitemapXml(paths, transactionReferenceSitemapRoutes(resolvedReferenceDirectory)),
+      });
       this.emitFile({ type: 'asset', fileName: ROBOTS_FILE, source: robotsTxt() });
       this.emitFile({
         type: 'asset',
