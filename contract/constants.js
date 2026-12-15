@@ -1,9 +1,9 @@
 export const SCHEMA_VERSION = '1.1.0';
 
 export const SOURCE_REPOSITORY = Object.freeze({
-  name: 'XRPLF/rippled',
-  url: 'https://github.com/XRPLF/rippled.git',
-  webUrl: 'https://github.com/XRPLF/rippled',
+  name: 'XRPLF/xrpld',
+  url: 'https://github.com/XRPLF/xrpld.git',
+  webUrl: 'https://github.com/XRPLF/xrpld',
   branch: 'release/3.5.x',
 });
 

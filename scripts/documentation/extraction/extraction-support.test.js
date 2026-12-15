@@ -74,7 +74,7 @@ describe('extraction records', () => {
     };
     writeExtractionRecord(directory, record);
     expect(readExtractionRecord(directory)).toEqual(record);
-    expect(record.source).toMatchObject({ repository: 'XRPLF/rippled', branch: 'release/3.5.x' });
+    expect(record.source).toMatchObject({ repository: 'XRPLF/xrpld', branch: 'release/3.5.x' });
   });
 
   it('rejects abbreviated commit SHAs', () => {

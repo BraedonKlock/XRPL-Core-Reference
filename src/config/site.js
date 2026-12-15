@@ -1,7 +1,7 @@
 export const SITE_NAME = 'XRPLD C++ Reference';
-export const HOME_PAGE_TITLE = `${SITE_NAME} – rippled C++ Documentation for the XRP Ledger`;
+export const HOME_PAGE_TITLE = `${SITE_NAME} | XRP Ledger Core (formerly rippled)`;
 export const SITE_TAGLINE =
-  "Explore the C++ internals of rippled, the XRP Ledger's core server implementation.";
+  "Explore the C++ internals of xrpld (formerly rippled), the XRP Ledger's core server implementation.";
 export const DATASET_BASE_URL = `${import.meta.env.BASE_URL}data/`;
 export const TRANSACTION_REFERENCE_BASE_URL = `${import.meta.env.BASE_URL}reference-data/transactions/`;
 export const XRPL_KNOWN_AMENDMENTS_URL = 'https://xrpl.org/resources/known-amendments';

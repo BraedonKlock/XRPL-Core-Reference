@@ -145,7 +145,7 @@ rm -rf "$site/node_modules" "$site/dist"
 audit_upload_directory "$site" "$commit"
 
 printf '\nCommit:            %s  %s\n' "${commit:0:12}" "$(git log -1 --format=%s "$commit")"
-printf 'Documented rippled: XRPLF/rippled@%s\n' "$dataset_sha"
+printf 'Documented rippled: XRPLF/xrpld@%s\n' "$dataset_sha"
 printf 'Files to upload:    %s (%s)\n' "$(find "$site" -type f | wc -l | tr -d ' ')" "$(du -sh "$site" | cut -f1)"
 
 if [[ "$mode" == "check" ]]; then

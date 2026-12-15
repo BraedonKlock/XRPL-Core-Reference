@@ -4,9 +4,9 @@ import { expect, test } from './support/test.js';
 const ORIGIN = 'https://xrpld.dev';
 const SITEMAP_SAMPLE_INTERVAL = 20;
 const SITEMAP_CHECK_BATCH = 50;
-const HOME_TITLE = 'XRPLD C++ Reference – rippled C++ Documentation for the XRP Ledger';
+const HOME_TITLE = 'XRPLD C++ Reference | XRP Ledger Core (formerly rippled)';
 const SITE_DESCRIPTION =
-  "Explore the C++ internals of rippled, the XRP Ledger's core server implementation. An unofficial, independently maintained reference to XRPLF/rippled.";
+  "Explore the XRPLD C++ reference for the XRP Ledger's core implementation, formerly known as rippled. An unofficial guide to its classes, functions, namespaces and source code.";
 
 function headMetadata(page) {
   return page.evaluate(() => ({

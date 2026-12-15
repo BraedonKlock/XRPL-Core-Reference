@@ -23,7 +23,7 @@ if [[ ! -d node_modules ]]; then
 fi
 
 if [[ ! -f public/data/current.json ]]; then
-  echo "Generating documentation data from XRPLF/rippled develop (first run only)..."
+  echo "Generating documentation data from XRPLF/xrpld develop (first run only)..."
   npm run docs:generate
 fi
 

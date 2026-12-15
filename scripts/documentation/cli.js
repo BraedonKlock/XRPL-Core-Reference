@@ -10,7 +10,7 @@ import { validatePublishedDataset } from './validation/validate-dataset.js';
 const USAGE = `Usage: node scripts/documentation/cli.js <command> [options]
 
 Commands:
-  extract     Pin the XRPLF/rippled release in SOURCE_RELEASE and run Doxygen
+  extract     Pin the XRPLF/xrpld release in SOURCE_RELEASE and run Doxygen
   build       Build the dataset from an existing extraction
   generate    Extract and build
   validate    Validate the published dataset in public/data

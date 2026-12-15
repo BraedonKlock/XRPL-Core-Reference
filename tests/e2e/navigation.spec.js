@@ -21,9 +21,9 @@ test('overview identifies the documented release and commit', async ({ page, req
   await expect(page.getByRole('heading', { level: 1, name: 'XRPLD C++ Reference' })).toBeVisible();
   await expect(page.getByRole('link', { name: commitSha })).toHaveAttribute(
     'href',
-    `https://github.com/XRPLF/rippled/commit/${commitSha}`,
+    `https://github.com/XRPLF/xrpld/commit/${commitSha}`,
   );
-  const releaseUrl = `https://github.com/XRPLF/rippled/releases/tag/${SOURCE_RELEASE.tag}`;
+  const releaseUrl = `https://github.com/XRPLF/xrpld/releases/tag/${SOURCE_RELEASE.tag}`;
   await expect(page.getByRole('banner')).toContainText(
     `rippled ${SOURCE_RELEASE.tag} · ${commitSha.slice(0, 7)}`,
   );
@@ -36,7 +36,7 @@ test('overview identifies the documented release and commit', async ({ page, req
     'href',
     releaseUrl,
   );
-  await expect(page).toHaveTitle('XRPLD C++ Reference – rippled C++ Documentation for the XRP Ledger');
+  await expect(page).toHaveTitle('XRPLD C++ Reference | XRP Ledger Core (formerly rippled)');
   const logo = page
     .getByRole('link', { name: 'XRPLD C++ Reference' })
     .locator('[aria-hidden="true"]')
@@ -65,7 +65,7 @@ test('browse from the namespace tree to a class and back', async ({ page, reques
   await expect(page.getByText('State information when applying a tx.')).toBeVisible();
   await expect(page.getByRole('link', { name: 'include/xrpl/tx/ApplyContext.h:26' })).toHaveAttribute(
     'href',
-    `https://github.com/XRPLF/rippled/blob/${commitSha}/include/xrpl/tx/ApplyContext.h#L26`,
+    `https://github.com/XRPLF/xrpld/blob/${commitSha}/include/xrpl/tx/ApplyContext.h#L26`,
   );
   await expect(page).toHaveTitle(/xrpl::ApplyContext class/);
 
@@ -182,7 +182,7 @@ test('member pages link to the exact pinned source line', async ({ page, request
   const declared = page.getByRole('link', { name: /^include\/xrpl\/protocol\/STTx\.h:\d+$/ });
   await expect(declared).toHaveAttribute(
     'href',
-    new RegExp(`^https://github\\.com/XRPLF/rippled/blob/${commitSha}/include/xrpl/protocol/STTx\\.h#L\\d+$`),
+    new RegExp(`^https://github\\.com/XRPLF/xrpld/blob/${commitSha}/include/xrpl/protocol/STTx\\.h#L\\d+$`),
   );
 });
 

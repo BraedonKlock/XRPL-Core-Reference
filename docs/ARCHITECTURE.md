@@ -61,7 +61,7 @@ Unit tests sit next to the modules they test (`*.test.js`).
 ## Pipeline
 
 ```
-XRPLF/rippled release tag (SOURCE_RELEASE: 3.5.0)
+XRPLF/xrpld release tag (SOURCE_RELEASE: 3.5.0)
   │  extraction/git-repository.js     fetch the tag, require it to resolve to the pinned SHA, verify it is on SOURCE_REPOSITORY.branch (release/3.5.x), detached checkout, clean tree
   ▼
 Pinned commit SHA
@@ -88,7 +88,7 @@ public/data/<sha>/                    atomically written; current.json written l
 
 ## Source revision pinning
 
-- **The documented release is pinned in `contract/constants.js`** as `SOURCE_RELEASE`: rippled **3.5.0**, commit `fc46e966d221aea0b78d9d3088c5c0be4151b79f`. It is the official, PGP-signed `3.5.0` release tag of `XRPLF/rippled`.
+- **The documented release is pinned in `contract/constants.js`** as `SOURCE_RELEASE`: rippled **3.5.0**, commit `fc46e966d221aea0b78d9d3088c5c0be4151b79f`. It is the official, PGP-signed `3.5.0` release tag of `XRPLF/xrpld`.
 - **`extract` defaults to the pinned release.** It fetches the tag and fails unless the tag resolves to exactly the pinned SHA, so a moved tag can't silently change the documentation. It also verifies that the commit is reachable from `origin/<branch>`, where the branch is `SOURCE_REPOSITORY.branch` (`release/3.5.x`, because the 3.5.0 release commit is not on `develop`).
   - If the cached checkout is shallow, it first fetches that branch's history back to 30 days before the release, so that ancestry check can be computed.
   - `--commit <sha>` remains an explicit override for an untagged commit, and is still required to be reachable from that branch.
@@ -99,7 +99,7 @@ public/data/<sha>/                    atomically written; current.json written l
 - The writer stages the dataset, swaps it into `public/data/<sha>/`, deletes datasets for other commits, and then writes `public/data/current.json`. A deployment therefore never mixes revisions.
 - `manifest.json` records the repository, branch, release tag (`source.tag`: `3.5.0`, or `null` for an untagged commit), SHA, commit date, extraction and generation times, Doxygen version, configuration hash, generator version, input scope, and SHA-256 hashes of every top-level file.
 - **The header, footer and overview display the release from the manifest:** `rippled 3.5.0 · fc46e96`, with links to the release page and the commit. Nothing is hard-coded. An untagged dataset (such as the test fixture) shows `XRPLF/rippled@develop <sha>` as before. The schema version is 1.1.0, which added `source.tag`.
-- GitHub links are not stored per record. The browser builds them from `manifest.source` and each record's `location`: `https://github.com/XRPLF/rippled/blob/<sha>/<file>#L<line>`.
+- GitHub links are not stored per record. The browser builds them from `manifest.source` and each record's `location`: `https://github.com/XRPLF/xrpld/blob/<sha>/<file>#L<line>`.
 
 ## Symbol identity and URLs
 
